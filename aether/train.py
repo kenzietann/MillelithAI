@@ -1,5 +1,4 @@
 import argparse
-import json
 import math
 import time
 from pathlib import Path
@@ -9,20 +8,25 @@ import mlx.nn as nn
 import mlx.optimizers as optim
 from mlx.utils import tree_flatten
 
-from aether.bpe import BPETokenizer
-from aether.checkpoint import save_checkpoint
+from aether.checkpoint import (
+    WEIGHTS_FILE,
+    load_training_state,
+    save_checkpoint,
+    save_training_state,
+)
 from aether.data import get_batch
+from aether.dataprep import load_dataset
 from aether.evaluate import estimate_loss
 from aether.model import TransformerModel
 from aether.schedule import make_learning_rate_schedule
 
 # defaults, every one of them can be overridden from the command line (see parse_args)
-DATA_PATH = Path("data/raw/fineweb_edu_300mb.txt")
-VOCAB_SIZE = 4096
+DATA_DIR = Path("data/processed/fineweb_edu_300mb_bpe4096")  # made by scripts/prepare_data.py
 BATCH_SIZE = 32
 CONTEXT_LENGTH = 64
 NUM_STEPS = 40000  # about one pass over 300 MB of text (roughly 80 million tokens)
 EVAL_EVERY = 5000
+SAVE_EVERY = 5000
 LEARNING_RATE = 3e-4
 MIN_LEARNING_RATE = 3e-5
 WARMUP_STEPS = 1000
@@ -30,11 +34,23 @@ EMBEDDING_SIZE = 256
 NUM_HEADS = 8
 NUM_LAYERS = 6
 
+# a resumed run must use the same values for these, otherwise it isn't the same training run
+SETTINGS_THAT_MUST_MATCH = [
+    "batch_size",
+    "context_length",
+    "num_steps",
+    "learning_rate",
+    "min_learning_rate",
+    "warmup_steps",
+    "embedding_size",
+    "num_heads",
+    "num_layers",
+]
+
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Train a transformer language model")
-    parser.add_argument("--data-path", type=Path, default=DATA_PATH)
-    parser.add_argument("--vocab-size", type=int, default=VOCAB_SIZE)
+    parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
     parser.add_argument("--batch-size", type=int, default=BATCH_SIZE)
     parser.add_argument("--context-length", type=int, default=CONTEXT_LENGTH)
     parser.add_argument("--num-steps", type=int, default=NUM_STEPS)
@@ -46,53 +62,75 @@ def parse_args():
     parser.add_argument("--num-heads", type=int, default=NUM_HEADS)
     parser.add_argument("--num-layers", type=int, default=NUM_LAYERS)
     parser.add_argument(
+        "--save-every",
+        type=int,
+        default=SAVE_EVERY,
+        help="save a checkpoint (and what is needed to resume) every this many steps",
+    )
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="continue from the last saved step in --checkpoint-dir instead of starting over",
+    )
+    parser.add_argument(
+        "--stop-after-steps",
+        type=int,
+        default=None,
+        help="stop cleanly after this many steps in this session, to split a long run over "
+        "several sessions (continue later with --resume)",
+    )
+    parser.add_argument(
         "--checkpoint-dir",
         default=None,
         help="where to save the model (default: a folder named after the model's settings)",
     )
-    args = parser.parse_args()
-    if args.checkpoint_dir is None:
-        # the name carries the settings, so different experiments never overwrite each other
-        args.checkpoint_dir = (
-            f"checkpoints/bpe{args.vocab_size}-d{args.embedding_size}"
-            f"-l{args.num_layers}-c{args.context_length}"
-        )
-    return args
+    return parser.parse_args()
 
 
-def load_or_train_tokenizer(train_text, data_path, vocab_size):
-    """Training BPE takes about half a minute, so we keep the result on disk."""
-    tokenizer_path = Path("data/processed") / f"{data_path.stem}_bpe_{vocab_size}.json"
-    if tokenizer_path.exists():
-        return BPETokenizer.from_dict(json.loads(tokenizer_path.read_text()))
+def training_settings(args):
+    return {name: getattr(args, name) for name in SETTINGS_THAT_MUST_MATCH}
 
-    print(f"training a {vocab_size}-token BPE tokenizer (one time only)...")
-    tokenizer = BPETokenizer.train(train_text, vocab_size)
-    tokenizer_path.parent.mkdir(parents=True, exist_ok=True)
-    tokenizer_path.write_text(json.dumps(tokenizer.to_dict()))
-    return tokenizer
+
+def resume_training(model, optimizer, args):
+    """Load the last saved weights and optimizer state. Returns the step to continue from."""
+    checkpoint_dir = Path(args.checkpoint_dir)
+    next_step, saved_settings = load_training_state(optimizer, model, checkpoint_dir)
+    model.load_weights(str(checkpoint_dir / WEIGHTS_FILE))
+
+    current_settings = training_settings(args)
+    changed = {
+        name: (saved, current_settings[name])
+        for name, saved in saved_settings.items()
+        if saved != current_settings[name]
+    }
+    if changed:
+        details = ", ".join(f"{name}: was {saved}, now {now}" for name, (saved, now) in changed.items())
+        raise ValueError(f"Can't resume with different settings ({details})")
+    return next_step
+
+
+def save_progress(model, tokenizer, optimizer, completed_steps, args, model_config):
+    save_checkpoint(model, tokenizer, args.checkpoint_dir, "transformer", model_config)
+    save_training_state(optimizer, completed_steps, training_settings(args), args.checkpoint_dir)
+    print(f"  saved after step {completed_steps} to {args.checkpoint_dir}", flush=True)
 
 
 def main():
     args = parse_args()
     print(f"settings: {vars(args)}")
 
-    text = args.data_path.read_text(encoding="utf-8")
-    # keep plain ASCII only for now, so results stay comparable with the character-level runs
-    text = text.encode("ascii", errors="ignore").decode("ascii")
-
-    # split the text first and learn the tokenizer from the training part only,
-    # otherwise the validation text would leak into the tokenizer
-    split_index = int(0.9 * len(text))
-    train_text = text[:split_index]
-    validation_text = text[split_index:]
-
-    tokenizer = load_or_train_tokenizer(train_text, args.data_path, args.vocab_size)
-    train_ids = tokenizer.encode(train_text)
-    validation_ids = tokenizer.encode(validation_text)
-    chars_per_token = len(validation_text) / len(validation_ids)
+    # the token files stay on disk, get_batch reads only the positions it needs
+    train_ids, validation_ids, tokenizer, meta = load_dataset(args.data_dir)
+    chars_per_token = meta["validation_chars"] / meta["validation_tokens"]
     print(f"{len(train_ids) + len(validation_ids):,} tokens, vocab size {tokenizer.vocab_size}, "
           f"{chars_per_token:.2f} characters per token")
+
+    if args.checkpoint_dir is None:
+        # the name carries the settings, so different experiments never overwrite each other
+        args.checkpoint_dir = (
+            f"checkpoints/bpe{tokenizer.vocab_size}-d{args.embedding_size}"
+            f"-l{args.num_layers}-c{args.context_length}"
+        )
 
     # one dict drives both building the model and the checkpoint, so they can't drift apart
     model_config = dict(
@@ -111,30 +149,64 @@ def main():
     optimizer = optim.AdamW(learning_rate=learning_rate_schedule)
     loss_and_grad = nn.value_and_grad(model, model.loss)
 
-    start_time = time.time()
-    for step in range(args.num_steps):
-        inputs, targets = get_batch(train_ids, args.batch_size, args.context_length)
-        loss, grads = loss_and_grad(inputs, targets)
-        optimizer.update(model, grads)
-        mx.eval(model.parameters(), optimizer.state)
+    start_step = 0
+    if args.resume:
+        start_step = resume_training(model, optimizer, args)
+        print(f"resuming from step {start_step}")
 
-        if step % args.eval_every == 0:
-            train_loss = estimate_loss(
-                model, train_ids, args.batch_size, args.context_length, num_batches=20
-            )
-            validation_loss = estimate_loss(
-                model, validation_ids, args.batch_size, args.context_length, num_batches=20
-            )
-            # loss is per token, but tokens differ between tokenizers. Bits per character
-            # is comparable across all of them (lower is better).
-            bits_per_character = validation_loss / chars_per_token / math.log(2)
-            tokens_seen = (step + 1) * args.batch_size * args.context_length
-            tokens_per_second = tokens_seen / (time.time() - start_time)
-            print(
-                f"step {step}: train {train_loss:.3f}, val {validation_loss:.3f} "
-                f"({bits_per_character:.3f} bits/char), "
-                f"lr {optimizer.learning_rate.item():.1e}, {tokens_per_second:,.0f} tokens/s"
-            )
+    last_step = args.num_steps
+    if args.stop_after_steps is not None:
+        last_step = min(args.num_steps, start_step + args.stop_after_steps)
+
+    # speed is measured per logging interval and counts only the training steps themselves
+    # (not the evaluation), so a slow stretch shows up instead of being averaged away
+    window_tokens = 0
+    window_seconds = 0.0
+    completed_steps = start_step
+    try:
+        for step in range(start_step, last_step):
+            step_start = time.time()
+            inputs, targets = get_batch(train_ids, args.batch_size, args.context_length)
+            _, grads = loss_and_grad(inputs, targets)
+            optimizer.update(model, grads)
+            mx.eval(model.parameters(), optimizer.state)
+            completed_steps = step + 1
+            window_seconds += time.time() - step_start
+            window_tokens += args.batch_size * args.context_length
+
+            if step % args.eval_every == 0:
+                train_loss = estimate_loss(
+                    model, train_ids, args.batch_size, args.context_length, num_batches=20
+                )
+                validation_loss = estimate_loss(
+                    model, validation_ids, args.batch_size, args.context_length, num_batches=20
+                )
+                # loss is per token, but tokens differ between tokenizers. Bits per character
+                # is comparable across all of them (lower is better).
+                bits_per_character = validation_loss / chars_per_token / math.log(2)
+                tokens_per_second = window_tokens / window_seconds
+                window_tokens, window_seconds = 0, 0.0
+                print(
+                    f"step {step}: train {train_loss:.3f}, val {validation_loss:.3f} "
+                    f"({bits_per_character:.3f} bits/char), "
+                    f"lr {optimizer.learning_rate.item():.1e}, {tokens_per_second:,.0f} tokens/s",
+                    flush=True,
+                )
+
+            if completed_steps % args.save_every == 0 and completed_steps < last_step:
+                save_progress(model, tokenizer, optimizer, completed_steps, args, model_config)
+    except KeyboardInterrupt:
+        # Ctrl+C: keep what has been trained so far instead of throwing it away
+        print("\ninterrupted, saving progress...")
+        mx.eval(model.parameters(), optimizer.state)
+        save_progress(model, tokenizer, optimizer, completed_steps, args, model_config)
+        print("continue later with the same command plus --resume")
+        return
+
+    if completed_steps < args.num_steps:
+        save_progress(model, tokenizer, optimizer, completed_steps, args, model_config)
+        print(f"stopped at step {completed_steps} of {args.num_steps}, continue with --resume")
+        return
 
     # the loop only logs every eval_every steps, so measure the finished model once more,
     # with more batches than usual to keep the number steady
@@ -150,8 +222,7 @@ def main():
         f"({final_bits_per_character:.3f} bits/char)"
     )
 
-    save_checkpoint(model, tokenizer, args.checkpoint_dir, "transformer", model_config)
-    print(f"saved to {args.checkpoint_dir}")
+    save_progress(model, tokenizer, optimizer, completed_steps, args, model_config)
 
     start = mx.array([tokenizer.encode("The ")])
     generated = model.generate(start, max_new_tokens=100)
