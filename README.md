@@ -1,129 +1,52 @@
 # Millelith AI
 
-We're building our own language model from scratch. No pretrained weights, no
-fine-tuning someone else's model. Just a tokenizer, a transformer, and a
-training loop that we write and understand ourselves.
+We're building a language model from scratch. No pretrained weights, no
+borrowed models. We wrote the tokenizer, the transformer and the training loop
+ourselves, mostly so we actually understand how it all works.
 
-The model is called **Aether**. It's the language model behind **Millelith
-Intelligence**, and the long-term goal is a cybersecurity-focused AI that can
-help with authorized security work.
+The model is called **Aether**. The long-term goal is an AI that helps with
+authorized security work.
 
-## Where things are right now
+## Aether Nano 1 is done
 
-Still early, but it's a real model now. A small transformer trains from
-scratch on a ~70 MB sample of web text and writes English-looking text. Here's
-the honest status:
+Our first real model. It's small, but it chats.
 
-- [x] Character-level tokenizer
-- [x] Data loader (random batches of input/target pairs)
-- [x] Bigram model, loss, training loop
-- [x] Text generation
-- [x] Self-attention and a small transformer (multi-head, residual, LayerNorm)
-- [x] Train/validation split and averaged evaluation loss
-- [x] Training on a real dataset (FineWeb-Edu sample)
-- [x] Checkpoints (save and reload any model)
-- [x] Benchmark script (tokens per second, memory)
-- [x] Byte pair encoding (BPE) tokenizer, 4096 tokens
-- [x] Learning rate warmup, cosine decay and a learning rate sweep
-- [x] First 4.8M and 6.9M parameter models (about 10 to 25 minutes on one M4 Max)
-- [x] More data (315 MB, about 90 million tokens)
-- [x] A 13.8M parameter model (doubling the size gave about 0.07 bits/char)
-- [ ] A memory-friendly data pipeline for 1 GB and more of text
-- [ ] Bigger models and more data
-- [ ] Code and cybersecurity data
+- **98M parameters**: 12 layers, 768 dim, 1024-token context, 16k BPE vocab
+- **Pretrained** on English, Python code and some security text: 50,000 steps,
+  about 1.6 billion tokens, around 2 days on a Colab L4 GPU
+- **Fine-tuned to chat** on about 106k conversations, around 6 hours on an M4 Max
 
-Aether can't do anything useful yet. It writes text that looks like English
-but doesn't make sense, and we're not going to pretend otherwise.
+What talking to it looks like:
 
-## Numbers so far
+```
+you> hello how are you
+aether> Hello! How can I help you today?
 
-All on the same FineWeb-Edu sample and the same validation text. Loss per
-token can't be compared between tokenizers, so everything is in bits per
-character (lower is better). The character-level rows were converted from
-their original loss per character.
+you> python loops
+aether> You can use Python's built-in `java.util` libraries to create loops...
+```
 
-| Model | Tokenizer | Params | Validation bits/char |
-|---|---|---|---|
-| Bigram | characters | ~0.01M | 3.65 |
-| One attention head (64 dim, context 32) | characters | ~0.03M | 3.48 |
-| Transformer (4 layers, 128 dim) | characters | 0.82M | ~2.3 |
-| Transformer (6 layers, 256 dim), constant lr 1e-3 | characters | 4.80M | ~1.99 |
-| Same model, lr 3e-4 with warmup and cosine decay | characters | 4.80M | ~1.86 |
-| Transformer (6 layers, 256 dim), same schedule, 70 MB of text | BPE 4096 | 6.85M | ~1.66 |
-| Same model, 315 MB of text (one pass) | BPE 4096 | 6.85M | ~1.59 |
-| Same, context 128 instead of 64 | BPE 4096 | 6.87M | ~1.60 |
-| 6 layers, 384 dim, 315 MB (one pass) | BPE 4096 | 13.82M | 1.52 |
+So: it holds a conversation and knows when to stop talking, but it gets facts
+wrong and sometimes repeats itself. That's about what you'd expect from 98M
+params. It's a start, not an assistant.
 
-The BPE model has more parameters (its embedding tables are bigger), so part of
-the gain over the character-level rows is not only the tokenizer. The 70 MB run
-saw its data about 2.2 times, the 315 MB run saw it once.
+## How we got here
 
-Training speed on one M4 Max with the 4096-token BPE vocabulary, from
-`scripts/benchmark.py` (batch 16):
+Validation bits per character (lower is better):
 
-| Config | Params | Tokens/s | Peak memory | Hours per 1B tokens |
-|---|---|---|---|---|
-| 6 layers, 384 dim, context 64 | 13.8M | ~33,500 | 0.6 GB | 8 |
-| 12 layers, 512 dim, context 128 | 42.1M | ~17,600 | 2.3 GB | 16 |
-| 12 layers, 768 dim, context 128 | 91.4M | ~9,000 | 3.5 GB | 31 |
-| 24 layers, 1024 dim, context 128 | 310.8M | ~2,800 | 9.6 GB | 101 |
-
-A 1B model needs about 17 GB for weights and optimizer alone, so it doesn't fit
-on the 32 GB machine. Bigger models use the GPU more efficiently (parameters
-times tokens/s goes up about 1.9x from 14M to 100M, then flattens), so the
-real limit on this machine is training time and the amount of data, not memory.
-At about 20 tokens per parameter, 91M needs roughly 1.8 billion tokens (about
-2.4 days here) and 311M roughly 6.2 billion (about 26 days).
-
-## Why from scratch?
-
-Mostly because we want to actually understand how this stuff works. Anyone can
-download a pretrained model. Fewer people can explain what's happening inside
-one. We're learning by building, so the code here is meant to be read and
-understood, not just run.
-
-## The plan
-
-| Stage | Size | Goal |
+| Model | Params | Bits/char |
 |---|---|---|
-| Prototype | 1M to 10M params | Prove the tokenizer and training pipeline work |
-| Aether Nano | ~30M | A small but real language model |
-| Aether 100M | ~100M | Pretraining on language and security text |
-| Aether 300M | ~300M | Scaling experiments |
-| Aether 1B | ~1B | Long-term target, if our hardware can handle it |
+| Bigram | ~0.01M | 3.65 |
+| Small transformer, characters | 4.8M | 1.86 |
+| Transformer, BPE 4096 | 13.8M | 1.52 |
+| Aether Nano 1, BPE 16384 | 98M | 0.94 |
 
-The bigger sizes are goals, not promises. We'll decide what's realistic based
-on real throughput numbers from our machines.
-
-## Tech
-
-- Python
-- [MLX](https://github.com/ml-explore/mlx) for compute on Apple Silicon
-
-## Project layout
-
-```
-aether/
-  tokenizer.py    character-level tokenizer
-  bpe.py          byte pair encoding tokenizer
-  data.py         turns token IDs into input/target batches
-  attention.py    self-attention head and multi-head attention
-  transformer.py  feed-forward layer and transformer block
-  model.py        bigram, attention and transformer language models
-  train.py        training loop
-  evaluate.py     averaged loss on held-out data
-  schedule.py     learning rate warmup and cosine decay
-  checkpoint.py   save and load models
-  generate.py     write text from a saved checkpoint
-scripts/          download_dataset.py, benchmark.py, lr_sweep.py
-tests/            small tests so we know things actually work
-data/             datasets, not tracked in git
-checkpoints/      saved model weights, not tracked in git
-```
+(Nano 1 trained on a different mix of text, so the last row isn't a perfectly
+fair comparison. Still a big jump.)
 
 ## Running it
 
-You'll need a Mac with Apple Silicon.
+You need a Mac with Apple Silicon. We use [MLX](https://github.com/ml-explore/mlx).
 
 ```bash
 python3 -m venv .venv
@@ -131,59 +54,76 @@ source .venv/bin/activate
 pip install mlx numpy datasets
 ```
 
-Everything below runs from the repo root.
+Talk to Nano 1 (once you have the checkpoint):
 
-Run a test (there's one per module in `tests/`):
+```bash
+python -m aether.chat --checkpoint checkpoints/nano-bpe16384-d768-l12-c1024-chat
+```
+
+Train it yourself:
+
+```bash
+# 1. get the data
+python scripts/download_dataset.py
+python -m scripts.convert_dataset python_code --limit-mb 900
+python -m scripts.download_chat_data
+
+# 2. mix it and tokenize it
+python -m scripts.mix_corpus
+python -m scripts.prepare_data --input data/raw/nano1_mix.txt --vocab-size 16384 --chat-tokens --tokenizer-sample-mb 100
+
+# 3. pretrain (saves every 1000 steps, Ctrl+C is safe, add --resume to continue)
+python -m aether.train --data-dir data/processed/nano1_mix_bpe16384 --preset nano-1 \
+    --batch-size 8 --grad-accum-steps 4 --num-steps 50000 --warmup-steps 2000 \
+    --learning-rate 6e-4 --min-learning-rate 6e-5 --eval-every 1000 --save-every 1000
+
+# 4. teach it to chat
+python -m aether.sft --checkpoint checkpoints/nano-bpe16384-d768-l12-c1024
+```
+
+Pretraining on the Mac takes a long time, so we did step 3 on Google Colab with
+the [Colab CLI](https://github.com/googlecolab/google-colab-cli):
+
+```bash
+scripts/colab_train.sh L4 4 8
+```
+
+It uploads everything, trains on the GPU, and pulls each checkpoint back to the
+Mac. If Colab kills the session (it does after about a day), just run the same
+command again and it picks up where it left off. Keep the Mac awake and the
+lid open while it runs.
+
+Tests live in `tests/`, one per module:
 
 ```bash
 python -m tests.test_transformer
 ```
 
-Download the training data (about 315 MB, written to `data/raw/`):
+## What's where
 
-```bash
-python scripts/download_dataset.py
+```
+aether/    the model, tokenizers, training, fine-tuning and chat
+scripts/   data download and prep, benchmarks, Colab scripts
+tests/     small tests so we know things work
+data/      datasets (not in git)
+checkpoints/  model weights (not in git)
 ```
 
-Train a model. The defaults are the constants at the top of `aether/train.py`,
-and every one of them can be changed with a flag (`python -m aether.train --help`
-lists them all). The checkpoint goes to a folder named after the settings, for
-example `checkpoints/bpe4096-d384-l6-c128/`, so experiments don't overwrite
-each other:
+## What's next
 
-```bash
-python -m aether.train
-python -m aether.train --context-length 128 --embedding-size 384 --num-steps 20000
-```
-
-Write some text from a saved checkpoint:
-
-```bash
-python -m aether.generate --checkpoint checkpoints/bpe4096-d384-l6-c128 --prompt "The " --max-new-tokens 150
-```
-
-(`--max-new-tokens` counts tokens, and one BPE token is about 3.5 characters.)
-
-See how fast different model sizes train on your machine:
-
-```bash
-python -m scripts.benchmark
-```
+- Less repetition when chatting
+- More code and security data
+- Bigger models, if the hardware allows
 
 ## How we work
 
-- **Start small.** A tiny model that trains beats a huge one that never does.
-- **Measure everything.** Loss, tokens per second, memory use.
-- **Keep the model separate from any agent tooling.** The language model
-  shouldn't depend on pentesting tools.
-- **Verify before training on it.** Synthetic or generated data gets checked
-  before it goes into a dataset.
-
-Any future security testing will happen only in isolated labs, against
-targets we're explicitly authorized to test.
+- Start small. A tiny model that trains beats a huge one that never does.
+- Measure everything.
+- Check data before training on it.
+- Any security testing happens only in isolated labs, against targets we're
+  allowed to test.
 
 ## License
 
-All rights reserved. The code is public so you can read it and follow along,
-but you can't copy, modify, or reuse it without permission. See
-[LICENSE.md](LICENSE.md).
+All rights reserved. You can read the code and follow along, but you can't
+copy, modify or reuse it without permission. See [LICENSE.md](LICENSE.md).
