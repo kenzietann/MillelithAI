@@ -1,8 +1,10 @@
+import heapq
 import json
 import re
 from collections import Counter, defaultdict
 
 BASE_VOCAB_SIZE = 256  # every possible byte is a token, so any text can be encoded
+MAX_CACHED_WORDS = 2_000_000
 
 # Split text into word-like chunks (a word keeps its leading space, e.g. " the").
 # Merges never cross chunk boundaries, which keeps tokens sensible and training fast.
@@ -40,12 +42,23 @@ def merge_pair(token_ids, pair, new_token_id):
     return merged
 
 
-def train_merges(word_counts, num_merges):
+def _heap_entry(pair, count):
+    # heapq always pops the smallest entry, so store everything negated: the highest count
+    # comes out first, and among equal counts the highest pair (the same tie-break as max())
+    return (-count, (-pair[0], -pair[1]))
+
+
+def train_merges(word_counts, num_merges, progress_every=None):
     """Learn which token pairs to merge, most frequent first.
 
     word_counts maps each distinct word to how often it appears in the text. Working on
     distinct words (instead of the whole text) and only updating the words a merge touches
     is what makes this fast enough for tens of megabytes.
+
+    Finding the most frequent pair uses a heap instead of scanning every pair each time
+    (with hundreds of thousands of pairs and 16k merges, the scan was the slow part). When a
+    count changes, its new value is pushed and the old entry is left behind; old entries are
+    recognised and skipped when they come out, because they no longer match the real count.
     """
     words = [list(word.encode("utf-8")) for word in word_counts]
     frequencies = list(word_counts.values())
@@ -56,16 +69,24 @@ def train_merges(word_counts, num_merges):
         for pair in zip(word, word[1:]):
             pair_counts[pair] += frequencies[index]
             pair_to_word_indices[pair].add(index)
+    heap = [_heap_entry(pair, count) for pair, count in pair_counts.items()]
+    heapq.heapify(heap)
 
     merges = []
     for merge_number in range(num_merges):
-        if not pair_counts:
-            break
-        # highest count wins, ties are broken by the pair itself so results are repeatable
-        best_pair = max(pair_counts, key=lambda pair: (pair_counts[pair], pair))
+        best_pair = None
+        while heap:
+            negative_count, negative_pair = heapq.heappop(heap)
+            pair = (-negative_pair[0], -negative_pair[1])
+            if pair_counts.get(pair) == -negative_count:  # still up to date
+                best_pair = pair
+                break
+        if best_pair is None:
+            break  # nothing left to merge
         new_token_id = BASE_VOCAB_SIZE + merge_number
         merges.append(best_pair)
 
+        changed_pairs = set()
         for index in list(pair_to_word_indices[best_pair]):
             word = words[index]
             new_word = merge_pair(word, best_pair, new_token_id)
@@ -74,20 +95,33 @@ def train_merges(word_counts, num_merges):
             frequency = frequencies[index]
             for pair in zip(word, word[1:]):
                 pair_counts[pair] -= frequency
+                changed_pairs.add(pair)
                 if pair_counts[pair] == 0:
                     del pair_counts[pair]
             for pair in zip(new_word, new_word[1:]):
                 pair_counts[pair] += frequency
+                changed_pairs.add(pair)
                 pair_to_word_indices[pair].add(index)
             words[index] = new_word
         del pair_to_word_indices[best_pair]
+        for pair in changed_pairs:
+            if pair in pair_counts:
+                heapq.heappush(heap, _heap_entry(pair, pair_counts[pair]))
+
+        if progress_every and (merge_number + 1) % progress_every == 0:
+            print(f"  {merge_number + 1:,} / {num_merges:,} merges", flush=True)
     return merges
 
 
 class BPETokenizer:
-    """Byte pair encoding: frequent neighbouring tokens get fused into one bigger token."""
+    """Byte pair encoding: frequent neighbouring tokens get fused into one bigger token.
 
-    def __init__(self, merges):
+    Special tokens (like "<|user|>" for chat) get the last IDs. encode() never produces them,
+    even when the text literally contains "<|user|>": they can only be added on purpose with
+    special_token_id(). That way a user can't fake a chat turn just by typing it.
+    """
+
+    def __init__(self, merges, special_tokens=()):
         self.merges = [tuple(pair) for pair in merges]
         self.merge_ranks = {pair: rank for rank, pair in enumerate(self.merges)}
 
@@ -95,13 +129,32 @@ class BPETokenizer:
         self.token_bytes = [bytes([byte]) for byte in range(BASE_VOCAB_SIZE)]
         for first, second in self.merges:
             self.token_bytes.append(self.token_bytes[first] + self.token_bytes[second])
+
+        self.special_tokens = list(special_tokens)
+        self.special_token_ids = {}
+        for name in self.special_tokens:
+            self.special_token_ids[name] = len(self.token_bytes)
+            self.token_bytes.append(name.encode("utf-8"))  # decodes to its own name, easy to read
         self.vocab_size = len(self.token_bytes)
         self._word_cache = {}
 
     @classmethod
-    def train(cls, text, vocab_size):
-        word_counts = Counter(split_into_words(text))
-        return cls(train_merges(word_counts, vocab_size - BASE_VOCAB_SIZE))
+    def train(cls, text, vocab_size, special_tokens=()):
+        return cls.train_from_word_counts(Counter(split_into_words(text)), vocab_size, special_tokens)
+
+    @classmethod
+    def train_from_word_counts(cls, word_counts, vocab_size, special_tokens=(), progress_every=None):
+        """Train from a Counter of word -> frequency, so a huge text can be counted piece by piece.
+
+        vocab_size includes the special tokens, so the model's size doesn't change when they're added.
+        """
+        num_merges = vocab_size - BASE_VOCAB_SIZE - len(special_tokens)
+        return cls(train_merges(word_counts, num_merges, progress_every), special_tokens)
+
+    def special_token_id(self, name):
+        if name not in self.special_token_ids:
+            raise KeyError(f"{name!r} is not a special token of this tokenizer ({self.special_tokens})")
+        return self.special_token_ids[name]
 
     def _encode_word(self, word):
         if word in self._word_cache:
@@ -117,6 +170,8 @@ class BPETokenizer:
                 break
             new_token_id = BASE_VOCAB_SIZE + self.merge_ranks[best_pair]
             token_ids = merge_pair(token_ids, best_pair, new_token_id)
+        if len(self._word_cache) >= MAX_CACHED_WORDS:
+            self._word_cache.clear()  # keeps memory bounded on very large texts
         self._word_cache[word] = token_ids
         return token_ids
 
@@ -131,8 +186,12 @@ class BPETokenizer:
         return raw_bytes.decode("utf-8", errors="replace")
 
     def to_dict(self):
-        return {"type": "bpe", "merges": [list(pair) for pair in self.merges]}
+        data = {"type": "bpe", "merges": [list(pair) for pair in self.merges]}
+        if self.special_tokens:
+            data["special_tokens"] = self.special_tokens
+        return data
 
     @classmethod
     def from_dict(cls, data):
-        return cls(data["merges"])
+        # older tokenizer files have no special tokens
+        return cls(data["merges"], data.get("special_tokens", ()))

@@ -8,12 +8,13 @@ from pathlib import Path
 from datasets import load_dataset
 from huggingface_hub import HfApi
 
-from aether.convert import cve_record_to_text, cvefixes_to_text, scrub_text
+from aether.convert import cve_record_to_text, cvefixes_to_text, python_file_to_text, scrub_text
 
-# name -> (function that turns one row into text, default Hugging Face dataset)
+# name -> (function that turns one row into text, default Hugging Face dataset, default output file)
 CONVERTERS = {
-    "cvefixes": (cvefixes_to_text, "hitoshura25/cvefixes"),
-    "cve_records": (cve_record_to_text, "AlicanKiraz0/All-CVE-Records-Training-Dataset"),
+    "cvefixes": (cvefixes_to_text, "hitoshura25/cvefixes", "security_cvefixes.txt"),
+    "cve_records": (cve_record_to_text, "AlicanKiraz0/All-CVE-Records-Training-Dataset", "security_cve_records.txt"),
+    "python_code": (python_file_to_text, "codeparrot/codeparrot-clean", "code_python.txt"),
 }
 PROGRESS_EVERY = 5000
 
@@ -38,9 +39,9 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
 
-    convert, default_repo = CONVERTERS[args.converter]
+    convert, default_repo, default_output = CONVERTERS[args.converter]
     repo_id = args.repo_id or default_repo
-    output = args.output or Path("data/raw") / f"security_{args.converter}.txt"
+    output = args.output or Path("data/raw") / default_output
     output.parent.mkdir(parents=True, exist_ok=True)
 
     dataset = load_dataset(repo_id, args.config, split=args.split, streaming=True)

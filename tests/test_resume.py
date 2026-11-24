@@ -17,6 +17,8 @@ from aether.train import resume_training, training_settings
 
 MODEL_CONFIG = dict(context_length=8, embedding_size=16, num_heads=2, num_layers=2)
 SETTINGS = dict(
+    model="transformer",
+    grad_accum_steps=1,
     batch_size=4,
     context_length=8,
     num_steps=20,

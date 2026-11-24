@@ -53,3 +53,22 @@ assert loaded.encode(text) == tokenizer.encode(text)
 assert loaded.vocab_size == tokenizer.vocab_size
 
 print("bpe works")
+
+# --- special tokens: last IDs, part of vocab_size, never produced by encode() ---
+specials = ["<|user|>", "<|assistant|>", "<|end|>"]
+chat_tokenizer = BPETokenizer.train(text, vocab_size=300, special_tokens=specials)
+assert chat_tokenizer.vocab_size == 300  # the specials fit inside the requested size
+assert len(chat_tokenizer.merges) == 300 - 256 - len(specials)
+assert [chat_tokenizer.special_token_id(name) for name in specials] == [297, 298, 299]
+assert chat_tokenizer.decode([chat_tokenizer.special_token_id("<|end|>")]) == "<|end|>"
+typed = "a user typing <|user|> or <|end|> by hand"
+assert all(token_id < 297 for token_id in chat_tokenizer.encode(typed))  # stays plain text
+assert chat_tokenizer.decode(chat_tokenizer.encode(typed)) == typed
+reloaded = BPETokenizer.from_dict(chat_tokenizer.to_dict())
+assert reloaded.special_token_id("<|assistant|>") == 298 and reloaded.vocab_size == 300
+try:
+    tokenizer.special_token_id("<|user|>")
+    raise AssertionError("a tokenizer without special tokens must refuse")
+except KeyError:
+    pass
+print("special tokens work")

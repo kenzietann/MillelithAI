@@ -13,3 +13,7 @@ checkpoints/
 # Editor and OS
 .DS_Store
 .vscode/
+
+# training logs
+logs/
+*.log

@@ -2,9 +2,9 @@ from pathlib import Path
 
 from datasets import load_dataset
 
-OUTPUT_PATH = Path("data/raw/fineweb_edu_300mb.txt")
-NUM_DOCUMENTS = 65000  # about 4.7 KB per document, so roughly 300 MB
-PROGRESS_EVERY = 5000
+OUTPUT_PATH = Path("data/raw/fineweb_edu_3gb.txt")
+NUM_DOCUMENTS = 650_000  # about 4.85 KB per document, so roughly 3.1 GB
+PROGRESS_EVERY = 25_000
 
 
 def main():

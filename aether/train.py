@@ -6,9 +6,10 @@ from pathlib import Path
 import mlx.core as mx
 import mlx.nn as nn
 import mlx.optimizers as optim
-from mlx.utils import tree_flatten
+from mlx.utils import tree_flatten, tree_map
 
 from aether.checkpoint import (
+    TRAINING_STATE_INFO_FILE,
     WEIGHTS_FILE,
     load_training_state,
     save_checkpoint,
@@ -17,7 +18,7 @@ from aether.checkpoint import (
 from aether.data import get_batch
 from aether.dataprep import load_dataset
 from aether.evaluate import estimate_loss
-from aether.model import TransformerModel
+from aether.model import MODEL_CLASSES, NANO_1_CONFIG
 from aether.schedule import make_learning_rate_schedule
 
 # defaults, every one of them can be overridden from the command line (see parse_args)
@@ -33,9 +34,18 @@ WARMUP_STEPS = 1000
 EMBEDDING_SIZE = 256
 NUM_HEADS = 8
 NUM_LAYERS = 6
+MODEL = "transformer"
+GRAD_ACCUM_STEPS = 1
+
+# --preset fills in the model and its size in one go
+PRESETS = {
+    "nano-1": dict(model="nano", **NANO_1_CONFIG),
+}
 
 # a resumed run must use the same values for these, otherwise it isn't the same training run
 SETTINGS_THAT_MUST_MATCH = [
+    "model",
+    "grad_accum_steps",
     "batch_size",
     "context_length",
     "num_steps",
@@ -51,7 +61,22 @@ SETTINGS_THAT_MUST_MATCH = [
 def parse_args():
     parser = argparse.ArgumentParser(description="Train a transformer language model")
     parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
+    parser.add_argument("--model", choices=["transformer", "nano"], default=MODEL)
+    parser.add_argument(
+        "--preset",
+        choices=sorted(PRESETS),
+        default=None,
+        help="set the model type and size at once (overrides --model, --context-length, "
+        "--embedding-size, --num-heads and --num-layers)",
+    )
     parser.add_argument("--batch-size", type=int, default=BATCH_SIZE)
+    parser.add_argument(
+        "--grad-accum-steps",
+        type=int,
+        default=GRAD_ACCUM_STEPS,
+        help="add up the gradients of this many batches before each update: a big effective "
+        "batch (batch-size times this) without the memory of one big batch",
+    )
     parser.add_argument("--context-length", type=int, default=CONTEXT_LENGTH)
     parser.add_argument("--num-steps", type=int, default=NUM_STEPS)
     parser.add_argument("--eval-every", type=int, default=EVAL_EVERY)
@@ -73,6 +98,11 @@ def parse_args():
         help="continue from the last saved step in --checkpoint-dir instead of starting over",
     )
     parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="allow a fresh run to replace an earlier training run saved in --checkpoint-dir",
+    )
+    parser.add_argument(
         "--stop-after-steps",
         type=int,
         default=None,
@@ -84,7 +114,17 @@ def parse_args():
         default=None,
         help="where to save the model (default: a folder named after the model's settings)",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.preset is not None:
+        for name, value in PRESETS[args.preset].items():
+            setattr(args, name, value)
+    if args.grad_accum_steps < 1:
+        parser.error("--grad-accum-steps must be at least 1")
+    if args.warmup_steps >= args.num_steps:
+        parser.error(
+            f"--warmup-steps ({args.warmup_steps}) must be smaller than --num-steps ({args.num_steps})"
+        )
+    return args
 
 
 def training_settings(args):
@@ -109,8 +149,28 @@ def resume_training(model, optimizer, args):
     return next_step
 
 
+def accumulated_gradients(loss_and_grad, batches):
+    """Average loss and gradients over several batches, as if they were one big batch.
+
+    Each batch's graph is evaluated before the next one is built, so only one batch's worth
+    of activations is in memory at a time.
+    """
+    total_loss = None
+    total_grads = None
+    for inputs, targets in batches:
+        loss, grads = loss_and_grad(inputs, targets)
+        if total_grads is None:
+            total_loss, total_grads = loss, grads
+        else:
+            total_loss = total_loss + loss
+            total_grads = tree_map(mx.add, total_grads, grads)
+        mx.eval(total_loss, total_grads)
+    num_batches = len(batches)
+    return total_loss / num_batches, tree_map(lambda grad: grad / num_batches, total_grads)
+
+
 def save_progress(model, tokenizer, optimizer, completed_steps, args, model_config):
-    save_checkpoint(model, tokenizer, args.checkpoint_dir, "transformer", model_config)
+    save_checkpoint(model, tokenizer, args.checkpoint_dir, args.model, model_config)
     save_training_state(optimizer, completed_steps, training_settings(args), args.checkpoint_dir)
     print(f"  saved after step {completed_steps} to {args.checkpoint_dir}", flush=True)
 
@@ -127,9 +187,21 @@ def main():
 
     if args.checkpoint_dir is None:
         # the name carries the settings, so different experiments never overwrite each other
+        prefix = "" if args.model == "transformer" else f"{args.model}-"  # keeps old folder names
         args.checkpoint_dir = (
-            f"checkpoints/bpe{tokenizer.vocab_size}-d{args.embedding_size}"
+            f"checkpoints/{prefix}bpe{tokenizer.vocab_size}-d{args.embedding_size}"
             f"-l{args.num_layers}-c{args.context_length}"
+        )
+
+    existing_run = Path(args.checkpoint_dir) / TRAINING_STATE_INFO_FILE
+    if existing_run.exists() and not args.resume and not args.overwrite:
+        # a fresh run saves over the checkpoint after its first few thousand steps, which would
+        # destroy days of training. Easy to do by accident (for instance a mistyped --resume).
+        raise SystemExit(
+            f"{args.checkpoint_dir} already holds a training run.\n"
+            f"  to continue it: add --resume\n"
+            f"  to start over and replace it: add --overwrite\n"
+            f"  to keep it and train something else: use another --checkpoint-dir"
         )
 
     # one dict drives both building the model and the checkpoint, so they can't drift apart
@@ -139,9 +211,11 @@ def main():
         num_heads=args.num_heads,
         num_layers=args.num_layers,
     )
-    model = TransformerModel(tokenizer.vocab_size, **model_config)
+    model = MODEL_CLASSES[args.model](tokenizer.vocab_size, **model_config)
     num_parameters = sum(p.size for _, p in tree_flatten(model.parameters()))
-    print(f"{num_parameters / 1e6:.2f}M parameters")
+    tokens_per_step = args.batch_size * args.grad_accum_steps * args.context_length
+    print(f"{args.model} model, {num_parameters / 1e6:.2f}M parameters, "
+          f"{tokens_per_step:,} tokens per step, {tokens_per_step * args.num_steps / 1e9:.2f}B tokens in total")
 
     learning_rate_schedule = make_learning_rate_schedule(
         args.learning_rate, args.min_learning_rate, args.warmup_steps, args.num_steps
@@ -166,13 +240,20 @@ def main():
     try:
         for step in range(start_step, last_step):
             step_start = time.time()
-            inputs, targets = get_batch(train_ids, args.batch_size, args.context_length)
-            _, grads = loss_and_grad(inputs, targets)
+            if args.grad_accum_steps == 1:
+                inputs, targets = get_batch(train_ids, args.batch_size, args.context_length)
+                _, grads = loss_and_grad(inputs, targets)
+            else:
+                batches = [
+                    get_batch(train_ids, args.batch_size, args.context_length)
+                    for _ in range(args.grad_accum_steps)
+                ]
+                _, grads = accumulated_gradients(loss_and_grad, batches)
             optimizer.update(model, grads)
             mx.eval(model.parameters(), optimizer.state)
             completed_steps = step + 1
             window_seconds += time.time() - step_start
-            window_tokens += args.batch_size * args.context_length
+            window_tokens += tokens_per_step
 
             if step % args.eval_every == 0:
                 train_loss = estimate_loss(
