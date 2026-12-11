@@ -7,29 +7,6 @@ ourselves, mostly so we actually understand how it all works.
 The model is called **Aether**. The long-term goal is an AI that helps with
 authorized security work.
 
-## Aether Nano 1 is done
-
-Our first real model. It's small, but it chats.
-
-- **98M parameters**: 12 layers, 768 dim, 1024-token context, 16k BPE vocab
-- **Pretrained** on English, Python code and some security text: 50,000 steps,
-  about 1.6 billion tokens, around 2 days on a Colab L4 GPU
-- **Fine-tuned to chat** on about 106k conversations, around 6 hours on an M4 Max
-
-What talking to it looks like:
-
-```
-you> hello how are you
-aether> Hello! How can I help you today?
-
-you> python loops
-aether> You can use Python's built-in `java.util` libraries to create loops...
-```
-
-So: it holds a conversation and knows when to stop talking, but it gets facts
-wrong and sometimes repeats itself. That's about what you'd expect from 98M
-params. It's a start, not an assistant.
-
 ## Millelith Aether 2 is done (the final model)
 
 The project is finished and this is the last model we train. Millelith Aether 2 is Aether Code (below) after
@@ -136,7 +113,7 @@ uses the wrong word splitting and markers for this model.
 Use a context of 2048 for the server (`-c 2048`, the default in the bundle). The 16k window is there, but the
 model does not retrieve well from it, and a longer context is slower.
 
-A terminal chat and code app, written in Rust with Ratatui, lives in its own repo at `~/code/aether-code`.
+A terminal chat and code app, written in Rust with Ratatui, lives in `aether-code/` (see its README).
 
 Try it without a server:
 
@@ -171,20 +148,6 @@ keep the ones whose tests pass, train on them). JS/TS: 189 of 1120 attempts pass
 passed, 49 kept. The held-out loss dropped a lot, but the benchmark did not move, so we kept the 140,000-step
 model as the final one.
 
-## How we got here
-
-Validation bits per character (lower is better):
-
-| Model | Params | Bits/char |
-|---|---|---|
-| Bigram | ~0.01M | 3.65 |
-| Small transformer, characters | 4.8M | 1.86 |
-| Transformer, BPE 4096 | 13.8M | 1.52 |
-| Aether Nano 1, BPE 16384 | 98M | 0.94 |
-
-(Nano 1 trained on a different mix of text, so the last row isn't a perfectly
-fair comparison. Still a big jump.)
-
 ## Running it
 
 You need a Mac with Apple Silicon. We use [MLX](https://github.com/ml-explore/mlx).
@@ -192,48 +155,12 @@ You need a Mac with Apple Silicon. We use [MLX](https://github.com/ml-explore/ml
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install mlx numpy datasets
+pip install mlx numpy
 ```
 
-Talk to Nano 1 (once you have the checkpoint):
-
-```bash
-python -m aether.chat --checkpoint checkpoints/nano-bpe16384-d768-l12-c1024-chat
-```
-
-Train it yourself (this is how Nano 1 was trained; the training code, data scripts and Colab scripts were
-removed when the project finished, so check out the commit before the one that removed them to run it):
-
-```bash
-# 1. get the data
-python scripts/download_dataset.py
-python -m scripts.convert_dataset python_code --limit-mb 900
-python -m scripts.download_chat_data
-
-# 2. mix it and tokenize it
-python -m scripts.mix_corpus
-python -m scripts.prepare_data --input data/raw/nano1_mix.txt --vocab-size 16384 --chat-tokens --tokenizer-sample-mb 100
-
-# 3. pretrain (saves every 1000 steps, Ctrl+C is safe, add --resume to continue)
-python -m aether.train --data-dir data/processed/nano1_mix_bpe16384 --preset nano-1 \
-    --batch-size 8 --grad-accum-steps 4 --num-steps 50000 --warmup-steps 2000 \
-    --learning-rate 6e-4 --min-learning-rate 6e-5 --eval-every 1000 --save-every 1000
-
-# 4. teach it to chat
-python -m aether.sft --checkpoint checkpoints/nano-bpe16384-d768-l12-c1024
-```
-
-Pretraining on the Mac takes a long time, so we did step 3 on Google Colab with
-the [Colab CLI](https://github.com/googlecolab/google-colab-cli):
-
-```bash
-scripts/colab_train.sh L4 4 8
-```
-
-It uploads everything, trains on the GPU, and pulls each checkpoint back to the
-Mac. If Colab kills the session (it does after about a day), just run the same
-command again and it picks up where it left off. Keep the Mac awake and the
-lid open while it runs.
+You also need the weights in `checkpoints/millelith-aether-2` (they are not in git). Then try the model with
+the `aether.generate` command above, or use it in an editor as described in "Use it in your editor". The
+training code and data scripts were removed when the project finished.
 
 Tests live in `tests/`, one per module:
 
@@ -246,6 +173,7 @@ python -m tests.test_transformer
 ```
 aether/    the model, tokenizers, checkpoint loading, generation and chat
 scripts/   benchmarks, GGUF export and the local server
+aether-code/  terminal chat and code app (Rust, Ratatui)
 tests/     small tests (the ones for the removed training code no longer run)
 data/      benchmark and test tasks (training data was deleted)
 checkpoints/  Millelith Aether 2 weights (not in git)
