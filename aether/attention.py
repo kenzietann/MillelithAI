@@ -80,3 +80,48 @@ class FusedMultiHeadAttention(nn.Module):
         # put the heads back side by side: (batch, context, embedding_size)
         combined = attended.transpose(0, 2, 1, 3).reshape(batch_size, context_length, embedding_size)
         return self.output_projection(combined)
+
+class GroupedQueryAttention(nn.Module):
+    """Attention for Aether Nano 2: rotary positions, and fewer key/value heads than query heads.
+
+    Rotary position embeddings (RoPE) turn each query and key by an angle that depends on its
+    position, so the score between two tokens depends on how far apart they are, not on where
+    they sit. That is what lets the context be stretched later (rope_scale), which a table of
+    learned positions can't do.
+
+    Grouped-query attention: every group of num_heads / num_kv_heads query heads shares one key
+    and value head. While writing a reply, the keys and values of every earlier token are kept
+    (the KV cache); with 4 instead of 20 key/value heads that cache is 5 times smaller, which is
+    what makes very long contexts fit in memory. Quality barely changes.
+    """
+
+    def __init__(self, embedding_size, num_heads, num_kv_heads, rope_base=10_000, rope_scale=1.0):
+        super().__init__()
+        assert embedding_size % num_heads == 0, "embedding_size must divide evenly by num_heads"
+        assert num_heads % num_kv_heads == 0, "num_heads must divide evenly by num_kv_heads"
+        self.num_heads = num_heads
+        self.num_kv_heads = num_kv_heads
+        self.head_size = embedding_size // num_heads
+        self.queries = nn.Linear(embedding_size, embedding_size, bias=False)
+        self.keys_values = nn.Linear(embedding_size, 2 * num_kv_heads * self.head_size, bias=False)
+        self.output_projection = nn.Linear(embedding_size, embedding_size, bias=False)
+        self.rope = nn.RoPE(self.head_size, base=rope_base, scale=rope_scale)
+
+    def __call__(self, embeddings):
+        batch_size, context_length, embedding_size = embeddings.shape
+        # (batch, heads, context, head_size), the layout the attention kernel wants
+        queries = self.queries(embeddings).reshape(batch_size, context_length, self.num_heads, self.head_size)
+        queries = queries.transpose(0, 2, 1, 3)
+        packed = self.keys_values(embeddings).reshape(
+            batch_size, context_length, 2, self.num_kv_heads, self.head_size
+        )
+        keys, values = (packed[:, :, i].transpose(0, 2, 1, 3) for i in range(2))
+
+        # positions go into queries and keys only: the values carry content, not position
+        queries, keys = self.rope(queries), self.rope(keys)
+        # the kernel pairs query head h with key/value head h // (num_heads / num_kv_heads)
+        attended = mx.fast.scaled_dot_product_attention(
+            queries, keys, values, scale=self.head_size**-0.5, mask="causal"
+        )
+        combined = attended.transpose(0, 2, 1, 3).reshape(batch_size, context_length, embedding_size)
+        return self.output_projection(combined)

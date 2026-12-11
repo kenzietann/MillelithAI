@@ -9,10 +9,14 @@ MAX_CACHED_WORDS = 2_000_000
 # Split text into word-like chunks (a word keeps its leading space, e.g. " the").
 # Merges never cross chunk boundaries, which keeps tokens sensible and training fast.
 WORD_PATTERN = re.compile(r" ?[^\W\d_]+| ?\d+| ?(?:[^\w\s]|_)+|\s+")
+# Aether Code (Nano 2): every digit on its own, so 1024 is 1, 0, 2, 4 and the model learns how
+# numbers are built instead of memorizing thousands of number tokens
+CODE_WORD_PATTERN = re.compile(r" ?[^\W\d_]+| ?\d| ?(?:[^\w\s]|_)+|\s+")
+PATTERNS = {"words": WORD_PATTERN, "code": CODE_WORD_PATTERN}
 
 
-def split_into_words(text):
-    return WORD_PATTERN.findall(text)
+def split_into_words(text, pattern=WORD_PATTERN):
+    return pattern.findall(text)
 
 
 def count_pairs(token_ids):
@@ -121,7 +125,9 @@ class BPETokenizer:
     special_token_id(). That way a user can't fake a chat turn just by typing it.
     """
 
-    def __init__(self, merges, special_tokens=()):
+    def __init__(self, merges, special_tokens=(), pattern="words"):
+        self.pattern_name = pattern
+        self.pattern = PATTERNS[pattern]
         self.merges = [tuple(pair) for pair in merges]
         self.merge_ranks = {pair: rank for rank, pair in enumerate(self.merges)}
 
@@ -139,17 +145,18 @@ class BPETokenizer:
         self._word_cache = {}
 
     @classmethod
-    def train(cls, text, vocab_size, special_tokens=()):
-        return cls.train_from_word_counts(Counter(split_into_words(text)), vocab_size, special_tokens)
+    def train(cls, text, vocab_size, special_tokens=(), pattern="words"):
+        words = Counter(split_into_words(text, PATTERNS[pattern]))
+        return cls.train_from_word_counts(words, vocab_size, special_tokens, pattern=pattern)
 
     @classmethod
-    def train_from_word_counts(cls, word_counts, vocab_size, special_tokens=(), progress_every=None):
+    def train_from_word_counts(cls, word_counts, vocab_size, special_tokens=(), progress_every=None, pattern="words"):
         """Train from a Counter of word -> frequency, so a huge text can be counted piece by piece.
 
         vocab_size includes the special tokens, so the model's size doesn't change when they're added.
         """
         num_merges = vocab_size - BASE_VOCAB_SIZE - len(special_tokens)
-        return cls(train_merges(word_counts, num_merges, progress_every), special_tokens)
+        return cls(train_merges(word_counts, num_merges, progress_every), special_tokens, pattern)
 
     def special_token_id(self, name):
         if name not in self.special_token_ids:
@@ -175,9 +182,24 @@ class BPETokenizer:
         self._word_cache[word] = token_ids
         return token_ids
 
-    def encode(self, text):
+    def encode(self, text, allowed_special=()):
+        """Text to token IDs. Special tokens written in the text stay plain text, unless they're
+        listed in allowed_special: training data marks files and fill-in-the-middle gaps with
+        them, but text a user types must never become a special token."""
+        if not allowed_special:
+            return self._encode_plain(text)
+        splitter = re.compile("(" + "|".join(re.escape(token) for token in allowed_special) + ")")
         token_ids = []
-        for word in split_into_words(text):
+        for piece in splitter.split(text):
+            if piece in allowed_special:
+                token_ids.append(self.special_token_id(piece))
+            elif piece:
+                token_ids.extend(self._encode_plain(piece))
+        return token_ids
+
+    def _encode_plain(self, text):
+        token_ids = []
+        for word in split_into_words(text, self.pattern):
             token_ids.extend(self._encode_word(word))
         return token_ids
 
@@ -189,9 +211,11 @@ class BPETokenizer:
         data = {"type": "bpe", "merges": [list(pair) for pair in self.merges]}
         if self.special_tokens:
             data["special_tokens"] = self.special_tokens
+        if self.pattern_name != "words":
+            data["pattern"] = self.pattern_name  # left out for "words", so older files stay identical
         return data
 
     @classmethod
     def from_dict(cls, data):
         # older tokenizer files have no special tokens
-        return cls(data["merges"], data.get("special_tokens", ()))
+        return cls(data["merges"], data.get("special_tokens", ()), data.get("pattern", "words"))

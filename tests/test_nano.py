@@ -6,7 +6,7 @@ from mlx.utils import tree_flatten
 from aether.attention import FusedMultiHeadAttention
 from aether.bpe import BPETokenizer
 from aether.checkpoint import load_checkpoint, save_checkpoint
-from aether.model import NANO_1_CONFIG, NanoModel, sample_next_token
+from aether.model import NANO_1_CONFIG, NanoModel, penalize_repeats, sample_next_token
 from aether.transformer import NanoBlock
 
 
@@ -99,3 +99,16 @@ nano_1 = NanoModel(16384, **NANO_1_CONFIG)
 total = count_parameters(nano_1)
 print(f"Aether Nano 1: {total / 1e6:.1f}M parameters")
 assert 95e6 < total < 102e6
+
+# --- repetition penalty: tokens already written get less likely, nothing else changes ---
+scores = mx.array([[2.0, 1.9, -1.0, 0.5]])
+seen = mx.array([[0, 2, 0]])  # token 0 twice, token 2 once
+penalized = penalize_repeats(mx.array(scores), seen, 2.0)
+assert mx.allclose(penalized, mx.array([[1.0, 1.9, -2.0, 0.5]])).item(), penalized.tolist()  # positive halved, negative doubled
+assert sample_next_token(mx.array(scores), temperature=0).item() == 0
+assert sample_next_token(mx.array(scores), temperature=0, recent_ids=seen, repetition_penalty=2.0).item() == 1
+assert sample_next_token(mx.array(scores), temperature=0, recent_ids=seen, repetition_penalty=1.0).item() == 0  # 1 is off
+looping = NanoModel(vocab_size=50, **{**NANO_1_CONFIG, "embedding_size": 32, "num_heads": 2, "num_layers": 1})
+out = looping.generate(mx.array([[1, 2, 3]]), 10, temperature=0, repetition_penalty=1.5)
+assert out.shape == (1, 13)
+print("the repetition penalty lowers the odds of repeated tokens")

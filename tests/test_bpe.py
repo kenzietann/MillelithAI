@@ -72,3 +72,20 @@ try:
 except KeyError:
     pass
 print("special tokens work")
+
+# --- Aether Code: digits one by one, and markers in training data become special tokens ---
+from aether.bpe import CODE_WORD_PATTERN, split_into_words as split_words
+
+assert split_words("port 8080", CODE_WORD_PATTERN) == ["port", " 8", "0", "8", "0"]
+assert split_words("port 8080") == ["port", " 8080"]  # Nano 1's pattern is unchanged
+code_tokenizer = BPETokenizer.train("fn main() { let port = 8080; }\n" * 200, vocab_size=300,
+                                    special_tokens=["<|file|>", "<|fim_prefix|>"], pattern="code")
+file_id = code_tokenizer.special_token_id("<|file|>")
+text = "<|file|>src/main.rs\nfn main() {}"
+assert file_id in code_tokenizer.encode(text, allowed_special=("<|file|>",))
+assert file_id not in code_tokenizer.encode(text)  # typed text never becomes a special token
+assert code_tokenizer.decode(code_tokenizer.encode(text, allowed_special=("<|file|>",))) == text
+reloaded = BPETokenizer.from_dict(code_tokenizer.to_dict())
+assert reloaded.pattern_name == "code" and reloaded.encode("8080") == code_tokenizer.encode("8080")
+assert "pattern" not in BPETokenizer.train("hello world " * 50, vocab_size=280).to_dict()
+print("code tokenizer: split digits and special markers work")

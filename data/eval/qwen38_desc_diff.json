@@ -1,0 +1,1846 @@
+{
+ "model": "qwen3.8",
+ "variant": "description_and_diff",
+ "summary": {
+  "total": 300,
+  "correct": 159,
+  "accuracy": 0.53,
+  "no_cwe_in_answer": 0,
+  "most_common_mistakes": [
+   [
+    "CWE-787 -> CWE-121",
+    9
+   ],
+   [
+    "CWE-119 -> CWE-120",
+    5
+   ],
+   [
+    "CWE-119 -> CWE-121",
+    2
+   ],
+   [
+    "CWE-119 -> CWE-190",
+    2
+   ],
+   [
+    "CWE-20 -> CWE-400",
+    2
+   ],
+   [
+    "CWE-119 -> CWE-20",
+    2
+   ],
+   [
+    "CWE-20 -> CWE-200",
+    2
+   ],
+   [
+    "CWE-522 -> CWE-200",
+    2
+   ]
+  ]
+ },
+ "results": [
+  {
+   "cve_id": "CVE-2021-3184",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2019-8903",
+   "cwe": "CWE-22",
+   "predicted": "CWE-22",
+   "answer": "CWE-22"
+  },
+  {
+   "cve_id": "CVE-2021-46463",
+   "cwe": "CWE-843",
+   "predicted": "CWE-843",
+   "answer": "CWE-843"
+  },
+  {
+   "cve_id": "CVE-2017-14723",
+   "cwe": "CWE-89",
+   "predicted": "CWE-89",
+   "answer": "CWE-89"
+  },
+  {
+   "cve_id": "CVE-2014-4908",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2021-33496",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2017-0576",
+   "cwe": "CWE-190",
+   "predicted": "CWE-190",
+   "answer": "CWE-190"
+  },
+  {
+   "cve_id": "CVE-2012-2654",
+   "cwe": "CWE-20",
+   "predicted": "CWE-157",
+   "answer": "CWE-157"
+  },
+  {
+   "cve_id": "CVE-2024-21640",
+   "cwe": "CWE-125",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2016-2069",
+   "cwe": "CWE-362",
+   "predicted": "CWE-362",
+   "answer": "CWE-362"
+  },
+  {
+   "cve_id": "CVE-2022-4614",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2016-4302",
+   "cwe": "CWE-119",
+   "predicted": "CWE-121",
+   "answer": "CWE-121"
+  },
+  {
+   "cve_id": "CVE-2023-4198",
+   "cwe": "CWE-862",
+   "predicted": "CWE-284",
+   "answer": "CWE-284"
+  },
+  {
+   "cve_id": "CVE-2023-2553",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2021-41192",
+   "cwe": "CWE-1188",
+   "predicted": "CWE-798",
+   "answer": "CWE-798"
+  },
+  {
+   "cve_id": "CVE-2024-22204",
+   "cwe": "CWE-22",
+   "predicted": "CWE-22",
+   "answer": "CWE-22"
+  },
+  {
+   "cve_id": "CVE-2023-25802",
+   "cwe": "CWE-668",
+   "predicted": "CWE-22",
+   "answer": "CWE-22"
+  },
+  {
+   "cve_id": "CVE-2016-5739",
+   "cwe": "CWE-200",
+   "predicted": "CWE-352",
+   "answer": "CWE-352"
+  },
+  {
+   "cve_id": "CVE-2016-10050",
+   "cwe": "CWE-119",
+   "predicted": "CWE-190",
+   "answer": "CWE-190"
+  },
+  {
+   "cve_id": "CVE-2022-2175",
+   "cwe": "CWE-125",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2015-9501",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2021-42917",
+   "cwe": "CWE-120",
+   "predicted": "CWE-120",
+   "answer": "CWE-120"
+  },
+  {
+   "cve_id": "CVE-2020-21316",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2023-35150",
+   "cwe": "CWE-94",
+   "predicted": "CWE-94",
+   "answer": "CWE-94"
+  },
+  {
+   "cve_id": "CVE-2018-16976",
+   "cwe": "CWE-362",
+   "predicted": "CWE-362",
+   "answer": "CWE-362"
+  },
+  {
+   "cve_id": "CVE-2016-2537",
+   "cwe": "CWE-20",
+   "predicted": "CWE-400",
+   "answer": "CWE-400"
+  },
+  {
+   "cve_id": "CVE-2020-28349",
+   "cwe": "CWE-20",
+   "predicted": "CWE-20",
+   "answer": "CWE-20"
+  },
+  {
+   "cve_id": "CVE-2017-7645",
+   "cwe": "CWE-20",
+   "predicted": "CWE-400",
+   "answer": "CWE-400"
+  },
+  {
+   "cve_id": "CVE-2022-23071",
+   "cwe": "CWE-918",
+   "predicted": "CWE-918",
+   "answer": "CWE-918"
+  },
+  {
+   "cve_id": "CVE-2019-25094",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2017-12973",
+   "cwe": "CWE-354",
+   "predicted": "CWE-330",
+   "answer": "CWE-330"
+  },
+  {
+   "cve_id": "CVE-2020-26297",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2023-28101",
+   "cwe": "CWE-116",
+   "predicted": "CWE-117",
+   "answer": "CWE-117"
+  },
+  {
+   "cve_id": "CVE-2014-8324",
+   "cwe": "CWE-20",
+   "predicted": "CWE-20",
+   "answer": "CWE-20"
+  },
+  {
+   "cve_id": "CVE-2023-29523",
+   "cwe": "CWE-74",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2014-9756",
+   "cwe": "CWE-369",
+   "predicted": "CWE-369",
+   "answer": "CWE-369"
+  },
+  {
+   "cve_id": "CVE-2016-9394",
+   "cwe": "CWE-20",
+   "predicted": "CWE-20",
+   "answer": "CWE-20"
+  },
+  {
+   "cve_id": "CVE-2015-0856",
+   "cwe": "CWE-264",
+   "predicted": "CWE-787",
+   "answer": "CWE-787"
+  },
+  {
+   "cve_id": "CVE-2022-24833",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2021-29435",
+   "cwe": "CWE-352",
+   "predicted": "CWE-352",
+   "answer": "CWE-352"
+  },
+  {
+   "cve_id": "CVE-2022-3134",
+   "cwe": "CWE-416",
+   "predicted": "CWE-416",
+   "answer": "CWE-416"
+  },
+  {
+   "cve_id": "CVE-2018-12588",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2022-35994",
+   "cwe": "CWE-617",
+   "predicted": "CWE-20",
+   "answer": "CWE-20"
+  },
+  {
+   "cve_id": "CVE-2021-3377",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2015-1805",
+   "cwe": "CWE-17",
+   "predicted": "CWE-120",
+   "answer": "CWE-120"
+  },
+  {
+   "cve_id": "CVE-2023-23924",
+   "cwe": "CWE-863",
+   "predicted": "CWE-173",
+   "answer": "CWE-173"
+  },
+  {
+   "cve_id": "CVE-2017-6887",
+   "cwe": "CWE-119",
+   "predicted": "CWE-119",
+   "answer": "CWE-119"
+  },
+  {
+   "cve_id": "CVE-2016-5767",
+   "cwe": "CWE-190",
+   "predicted": "CWE-190",
+   "answer": "CWE-190"
+  },
+  {
+   "cve_id": "CVE-2022-22117",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2017-18013",
+   "cwe": "CWE-476",
+   "predicted": "CWE-476",
+   "answer": "CWE-476"
+  },
+  {
+   "cve_id": "CVE-2018-1000079",
+   "cwe": "CWE-22",
+   "predicted": "CWE-22",
+   "answer": "CWE-22"
+  },
+  {
+   "cve_id": "CVE-2022-1044",
+   "cwe": "CWE-922",
+   "predicted": "CWE-200",
+   "answer": "CWE-200"
+  },
+  {
+   "cve_id": "CVE-2016-4568",
+   "cwe": "CWE-119",
+   "predicted": "CWE-20",
+   "answer": "CWE-20"
+  },
+  {
+   "cve_id": "CVE-2023-45130",
+   "cwe": "CWE-770",
+   "predicted": "CWE-400",
+   "answer": "CWE-400"
+  },
+  {
+   "cve_id": "CVE-2023-46246",
+   "cwe": "CWE-416",
+   "predicted": "CWE-190",
+   "answer": "CWE-190"
+  },
+  {
+   "cve_id": "CVE-2021-43288",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2015-8767",
+   "cwe": "CWE-362",
+   "predicted": "CWE-833",
+   "answer": "CWE-833"
+  },
+  {
+   "cve_id": "CVE-2014-0069",
+   "cwe": "CWE-119",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2015-5612",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2022-0926",
+   "cwe": "CWE-79",
+   "predicted": "CWE-434",
+   "answer": "CWE-434"
+  },
+  {
+   "cve_id": "CVE-2013-7263",
+   "cwe": "CWE-20",
+   "predicted": "CWE-200",
+   "answer": "CWE-200"
+  },
+  {
+   "cve_id": "CVE-2023-4385",
+   "cwe": "CWE-476",
+   "predicted": "CWE-476",
+   "answer": "CWE-476"
+  },
+  {
+   "cve_id": "CVE-2020-5263",
+   "cwe": "CWE-522",
+   "predicted": "CWE-200",
+   "answer": "CWE-200"
+  },
+  {
+   "cve_id": "CVE-2015-1326",
+   "cwe": "CWE-20",
+   "predicted": "CWE-436",
+   "answer": "CWE-436"
+  },
+  {
+   "cve_id": "CVE-2023-44796",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2022-0523",
+   "cwe": "CWE-416",
+   "predicted": "CWE-416",
+   "answer": "CWE-416"
+  },
+  {
+   "cve_id": "CVE-2017-12927",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2016-8636",
+   "cwe": "CWE-190",
+   "predicted": "CWE-190",
+   "answer": "CWE-190"
+  },
+  {
+   "cve_id": "CVE-2023-28114",
+   "cwe": "CWE-280",
+   "predicted": "CWE-732",
+   "answer": "CWE-732"
+  },
+  {
+   "cve_id": "CVE-2022-27818",
+   "cwe": "CWE-668",
+   "predicted": "CWE-377",
+   "answer": "CWE-377"
+  },
+  {
+   "cve_id": "CVE-2023-29416",
+   "cwe": "CWE-787",
+   "predicted": "CWE-787",
+   "answer": "CWE-787"
+  },
+  {
+   "cve_id": "CVE-2017-9224",
+   "cwe": "CWE-125",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2022-27311",
+   "cwe": "CWE-918",
+   "predicted": "CWE-918",
+   "answer": "CWE-918"
+  },
+  {
+   "cve_id": "CVE-2021-21375",
+   "cwe": "CWE-754",
+   "predicted": "CWE-416",
+   "answer": "CWE-416"
+  },
+  {
+   "cve_id": "CVE-2014-4986",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2018-14352",
+   "cwe": "CWE-787",
+   "predicted": "CWE-120",
+   "answer": "CWE-120"
+  },
+  {
+   "cve_id": "CVE-2021-37750",
+   "cwe": "CWE-476",
+   "predicted": "CWE-476",
+   "answer": "CWE-476"
+  },
+  {
+   "cve_id": "CVE-2018-3740",
+   "cwe": "CWE-20",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2021-42073",
+   "cwe": "CWE-384",
+   "predicted": "CWE-287",
+   "answer": "CWE-287"
+  },
+  {
+   "cve_id": "CVE-2020-15264",
+   "cwe": "CWE-668",
+   "predicted": "CWE-284",
+   "answer": "CWE-284"
+  },
+  {
+   "cve_id": "CVE-2020-12141",
+   "cwe": "CWE-125",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2021-41167",
+   "cwe": "CWE-770",
+   "predicted": "CWE-362",
+   "answer": "CWE-362"
+  },
+  {
+   "cve_id": "CVE-2023-1270",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2017-9841",
+   "cwe": "CWE-94",
+   "predicted": "CWE-94",
+   "answer": "CWE-94"
+  },
+  {
+   "cve_id": "CVE-2016-10158",
+   "cwe": "CWE-189",
+   "predicted": "CWE-190",
+   "answer": "CWE-190"
+  },
+  {
+   "cve_id": "CVE-2021-25927",
+   "cwe": "CWE-1321",
+   "predicted": "CWE-1321",
+   "answer": "CWE-1321"
+  },
+  {
+   "cve_id": "CVE-2018-13304",
+   "cwe": "CWE-617",
+   "predicted": "CWE-608",
+   "answer": "CWE-608"
+  },
+  {
+   "cve_id": "CVE-2017-6420",
+   "cwe": "CWE-416",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2013-7271",
+   "cwe": "CWE-20",
+   "predicted": "CWE-200",
+   "answer": "CWE-200"
+  },
+  {
+   "cve_id": "CVE-2018-16842",
+   "cwe": "CWE-125",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2021-34363",
+   "cwe": "CWE-22",
+   "predicted": "CWE-22",
+   "answer": "CWE-22"
+  },
+  {
+   "cve_id": "CVE-2022-0849",
+   "cwe": "CWE-416",
+   "predicted": "CWE-416",
+   "answer": "CWE-416"
+  },
+  {
+   "cve_id": "CVE-2021-33361",
+   "cwe": "CWE-401",
+   "predicted": "CWE-401",
+   "answer": "CWE-401"
+  },
+  {
+   "cve_id": "CVE-2020-10235",
+   "cwe": "CWE-116",
+   "predicted": "CWE-78",
+   "answer": "CWE-78"
+  },
+  {
+   "cve_id": "CVE-2013-2012",
+   "cwe": "CWE-269",
+   "predicted": "CWE-78",
+   "answer": "CWE-78"
+  },
+  {
+   "cve_id": "CVE-2022-4773",
+   "cwe": "CWE-22",
+   "predicted": "CWE-22",
+   "answer": "CWE-22"
+  },
+  {
+   "cve_id": "CVE-2023-22458",
+   "cwe": "CWE-190",
+   "predicted": "CWE-190",
+   "answer": "CWE-190"
+  },
+  {
+   "cve_id": "CVE-2023-46001",
+   "cwe": "CWE-120",
+   "predicted": "CWE-476",
+   "answer": "CWE-476"
+  },
+  {
+   "cve_id": "CVE-2023-0792",
+   "cwe": "CWE-94",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2020-26164",
+   "cwe": "CWE-400",
+   "predicted": "CWE-400",
+   "answer": "CWE-400"
+  },
+  {
+   "cve_id": "CVE-2018-3723",
+   "cwe": "CWE-20",
+   "predicted": "CWE-1321",
+   "answer": "CWE-1321"
+  },
+  {
+   "cve_id": "CVE-2017-15734",
+   "cwe": "CWE-352",
+   "predicted": "CWE-352",
+   "answer": "CWE-352"
+  },
+  {
+   "cve_id": "CVE-2013-5576",
+   "cwe": "CWE-20",
+   "predicted": "CWE-434",
+   "answer": "CWE-434"
+  },
+  {
+   "cve_id": "CVE-2014-125092",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2016-10506",
+   "cwe": "CWE-369",
+   "predicted": "CWE-369",
+   "answer": "CWE-369"
+  },
+  {
+   "cve_id": "CVE-2021-43795",
+   "cwe": "CWE-22",
+   "predicted": "CWE-22",
+   "answer": "CWE-22"
+  },
+  {
+   "cve_id": "CVE-2023-5319",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2016-10071",
+   "cwe": "CWE-125",
+   "predicted": "CWE-131",
+   "answer": "CWE-131"
+  },
+  {
+   "cve_id": "CVE-2021-23431",
+   "cwe": "CWE-352",
+   "predicted": "CWE-352",
+   "answer": "CWE-352"
+  },
+  {
+   "cve_id": "CVE-2018-13405",
+   "cwe": "CWE-269",
+   "predicted": "CWE-732",
+   "answer": "CWE-732"
+  },
+  {
+   "cve_id": "CVE-2012-4396",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2023-2531",
+   "cwe": "CWE-307",
+   "predicted": "CWE-306",
+   "answer": "CWE-306"
+  },
+  {
+   "cve_id": "CVE-2022-23560",
+   "cwe": "CWE-787",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2022-31139",
+   "cwe": "CWE-863",
+   "predicted": "CWE-284",
+   "answer": "CWE-284"
+  },
+  {
+   "cve_id": "CVE-2018-8799",
+   "cwe": "CWE-125",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2016-7129",
+   "cwe": "CWE-20",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2016-4300",
+   "cwe": "CWE-190",
+   "predicted": "CWE-190",
+   "answer": "CWE-190"
+  },
+  {
+   "cve_id": "CVE-2020-29367",
+   "cwe": "CWE-787",
+   "predicted": "CWE-121",
+   "answer": "CWE-121"
+  },
+  {
+   "cve_id": "CVE-2019-13506",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2021-3121",
+   "cwe": "CWE-129",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2022-3077",
+   "cwe": "CWE-120",
+   "predicted": "CWE-120",
+   "answer": "CWE-120"
+  },
+  {
+   "cve_id": "CVE-2014-3219",
+   "cwe": "CWE-59",
+   "predicted": "CWE-377",
+   "answer": "CWE-377"
+  },
+  {
+   "cve_id": "CVE-2023-41580",
+   "cwe": "CWE-74",
+   "predicted": "CWE-90",
+   "answer": "CWE-90"
+  },
+  {
+   "cve_id": "CVE-2023-46229",
+   "cwe": "CWE-918",
+   "predicted": "CWE-918",
+   "answer": "CWE-918"
+  },
+  {
+   "cve_id": "CVE-2020-14405",
+   "cwe": "CWE-770",
+   "predicted": "CWE-787",
+   "answer": "CWE-787"
+  },
+  {
+   "cve_id": "CVE-2023-46728",
+   "cwe": "CWE-476",
+   "predicted": "CWE-476",
+   "answer": "CWE-476"
+  },
+  {
+   "cve_id": "CVE-2014-125090",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2016-9466",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2019-17542",
+   "cwe": "CWE-787",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2014-125086",
+   "cwe": "CWE-89",
+   "predicted": "CWE-89",
+   "answer": "CWE-89"
+  },
+  {
+   "cve_id": "CVE-2021-4069",
+   "cwe": "CWE-416",
+   "predicted": "CWE-416",
+   "answer": "CWE-416"
+  },
+  {
+   "cve_id": "CVE-2024-22419",
+   "cwe": "CWE-787",
+   "predicted": "CWE-121",
+   "answer": "CWE-121"
+  },
+  {
+   "cve_id": "CVE-2014-1446",
+   "cwe": "CWE-399",
+   "predicted": "CWE-200",
+   "answer": "CWE-200"
+  },
+  {
+   "cve_id": "CVE-2019-1010317",
+   "cwe": "CWE-908",
+   "predicted": "CWE-457",
+   "answer": "CWE-457"
+  },
+  {
+   "cve_id": "CVE-2021-43809",
+   "cwe": "CWE-88",
+   "predicted": "CWE-77",
+   "answer": "CWE-77"
+  },
+  {
+   "cve_id": "CVE-2022-1291",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2023-5498",
+   "cwe": "CWE-352",
+   "predicted": "CWE-352",
+   "answer": "CWE-352"
+  },
+  {
+   "cve_id": "CVE-2016-10057",
+   "cwe": "CWE-119",
+   "predicted": "CWE-120",
+   "answer": "CWE-120"
+  },
+  {
+   "cve_id": "CVE-2022-46945",
+   "cwe": "CWE-22",
+   "predicted": "CWE-22",
+   "answer": "CWE-22"
+  },
+  {
+   "cve_id": "CVE-2020-7221",
+   "cwe": "CWE-59",
+   "predicted": "CWE-377",
+   "answer": "CWE-377"
+  },
+  {
+   "cve_id": "CVE-2015-1344",
+   "cwe": "CWE-264",
+   "predicted": "CWE-269",
+   "answer": "CWE-269"
+  },
+  {
+   "cve_id": "CVE-2022-4688",
+   "cwe": "CWE-285",
+   "predicted": "CWE-284",
+   "answer": "CWE-284"
+  },
+  {
+   "cve_id": "CVE-2020-24870",
+   "cwe": "CWE-787",
+   "predicted": "CWE-121",
+   "answer": "CWE-121"
+  },
+  {
+   "cve_id": "CVE-2022-3456",
+   "cwe": "CWE-770",
+   "predicted": "CWE-787",
+   "answer": "CWE-787"
+  },
+  {
+   "cve_id": "CVE-2017-12902",
+   "cwe": "CWE-125",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2018-14474",
+   "cwe": "CWE-601",
+   "predicted": "CWE-601",
+   "answer": "CWE-601"
+  },
+  {
+   "cve_id": "CVE-2018-14682",
+   "cwe": "CWE-193",
+   "predicted": "CWE-193",
+   "answer": "CWE-193"
+  },
+  {
+   "cve_id": "CVE-2022-21126",
+   "cwe": "CWE-668",
+   "predicted": "CWE-377",
+   "answer": "CWE-377"
+  },
+  {
+   "cve_id": "CVE-2017-15279",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2022-36100",
+   "cwe": "CWE-116",
+   "predicted": "CWE-74",
+   "answer": "CWE-74"
+  },
+  {
+   "cve_id": "CVE-2023-39346",
+   "cwe": "CWE-434",
+   "predicted": "CWE-434",
+   "answer": "CWE-434"
+  },
+  {
+   "cve_id": "CVE-2024-4286",
+   "cwe": "CWE-917",
+   "predicted": "CWE-915",
+   "answer": "CWE-915"
+  },
+  {
+   "cve_id": "CVE-2022-3520",
+   "cwe": "CWE-122",
+   "predicted": "CWE-121",
+   "answer": "CWE-121"
+  },
+  {
+   "cve_id": "CVE-2022-0274",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2014-7235",
+   "cwe": "CWE-94",
+   "predicted": "CWE-502",
+   "answer": "CWE-502"
+  },
+  {
+   "cve_id": "CVE-2022-1427",
+   "cwe": "CWE-125",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2023-38688",
+   "cwe": "CWE-311",
+   "predicted": "CWE-319",
+   "answer": "CWE-319"
+  },
+  {
+   "cve_id": "CVE-2022-27463",
+   "cwe": "CWE-601",
+   "predicted": "CWE-601",
+   "answer": "CWE-601"
+  },
+  {
+   "cve_id": "CVE-2021-4117",
+   "cwe": "CWE-20",
+   "predicted": "CWE-20",
+   "answer": "CWE-20"
+  },
+  {
+   "cve_id": "CVE-2021-29493",
+   "cwe": "CWE-94",
+   "predicted": "CWE-94",
+   "answer": "CWE-94"
+  },
+  {
+   "cve_id": "CVE-2016-6175",
+   "cwe": "CWE-94",
+   "predicted": "CWE-95",
+   "answer": "CWE-95"
+  },
+  {
+   "cve_id": "CVE-2022-23475",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2020-36762",
+   "cwe": "CWE-78",
+   "predicted": "CWE-78",
+   "answer": "CWE-78"
+  },
+  {
+   "cve_id": "CVE-2014-0077",
+   "cwe": "CWE-787",
+   "predicted": "CWE-120",
+   "answer": "CWE-120"
+  },
+  {
+   "cve_id": "CVE-2015-2680",
+   "cwe": "CWE-352",
+   "predicted": "CWE-352",
+   "answer": "CWE-352"
+  },
+  {
+   "cve_id": "CVE-2014-0978",
+   "cwe": "CWE-119",
+   "predicted": "CWE-120",
+   "answer": "CWE-120"
+  },
+  {
+   "cve_id": "CVE-2019-19480",
+   "cwe": "CWE-672",
+   "predicted": "CWE-415",
+   "answer": "CWE-415"
+  },
+  {
+   "cve_id": "CVE-2023-0049",
+   "cwe": "CWE-125",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2019-15642",
+   "cwe": "CWE-94",
+   "predicted": "CWE-77",
+   "answer": "CWE-77"
+  },
+  {
+   "cve_id": "CVE-2023-1496",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2019-11932",
+   "cwe": "CWE-415",
+   "predicted": "CWE-415",
+   "answer": "CWE-415"
+  },
+  {
+   "cve_id": "CVE-2017-13002",
+   "cwe": "CWE-125",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2021-29602",
+   "cwe": "CWE-369",
+   "predicted": "CWE-369",
+   "answer": "CWE-369"
+  },
+  {
+   "cve_id": "CVE-2020-22608",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2023-32073",
+   "cwe": "CWE-77",
+   "predicted": "CWE-78",
+   "answer": "CWE-78"
+  },
+  {
+   "cve_id": "CVE-2018-8905",
+   "cwe": "CWE-787",
+   "predicted": "CWE-121",
+   "answer": "CWE-121"
+  },
+  {
+   "cve_id": "CVE-2020-24342",
+   "cwe": "CWE-119",
+   "predicted": "CWE-121",
+   "answer": "CWE-121"
+  },
+  {
+   "cve_id": "CVE-2023-40172",
+   "cwe": "CWE-352",
+   "predicted": "CWE-352",
+   "answer": "CWE-352"
+  },
+  {
+   "cve_id": "CVE-2023-37262",
+   "cwe": "CWE-918",
+   "predicted": "CWE-200",
+   "answer": "CWE-200"
+  },
+  {
+   "cve_id": "CVE-2016-4485",
+   "cwe": "CWE-200",
+   "predicted": "CWE-200",
+   "answer": "CWE-200"
+  },
+  {
+   "cve_id": "CVE-2017-9150",
+   "cwe": "CWE-200",
+   "predicted": "CWE-200",
+   "answer": "CWE-200"
+  },
+  {
+   "cve_id": "CVE-2022-2553",
+   "cwe": "CWE-287",
+   "predicted": "CWE-284",
+   "answer": "CWE-284"
+  },
+  {
+   "cve_id": "CVE-2023-23947",
+   "cwe": "CWE-863",
+   "predicted": "CWE-269",
+   "answer": "CWE-269"
+  },
+  {
+   "cve_id": "CVE-2022-2285",
+   "cwe": "CWE-190",
+   "predicted": "CWE-190",
+   "answer": "CWE-190"
+  },
+  {
+   "cve_id": "CVE-2017-5668",
+   "cwe": "CWE-476",
+   "predicted": "CWE-476",
+   "answer": "CWE-476"
+  },
+  {
+   "cve_id": "CVE-2022-1720",
+   "cwe": "CWE-126",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2013-2930",
+   "cwe": "CWE-264",
+   "predicted": "CWE-269",
+   "answer": "CWE-269"
+  },
+  {
+   "cve_id": "CVE-2021-41223",
+   "cwe": "CWE-125",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2020-26288",
+   "cwe": "CWE-312",
+   "predicted": "CWE-256",
+   "answer": "CWE-256"
+  },
+  {
+   "cve_id": "CVE-2017-11721",
+   "cwe": "CWE-119",
+   "predicted": "CWE-120",
+   "answer": "CWE-120"
+  },
+  {
+   "cve_id": "CVE-2018-12649",
+   "cwe": "CWE-307",
+   "predicted": "CWE-306",
+   "answer": "CWE-306"
+  },
+  {
+   "cve_id": "CVE-2016-9539",
+   "cwe": "CWE-125",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2021-29554",
+   "cwe": "CWE-369",
+   "predicted": "CWE-369",
+   "answer": "CWE-369"
+  },
+  {
+   "cve_id": "CVE-2018-25074",
+   "cwe": "CWE-1333",
+   "predicted": "CWE-400",
+   "answer": "CWE-400"
+  },
+  {
+   "cve_id": "CVE-2016-9540",
+   "cwe": "CWE-119",
+   "predicted": "CWE-787",
+   "answer": "CWE-787"
+  },
+  {
+   "cve_id": "CVE-2022-1942",
+   "cwe": "CWE-122",
+   "predicted": "CWE-121",
+   "answer": "CWE-121"
+  },
+  {
+   "cve_id": "CVE-2013-6282",
+   "cwe": "CWE-20",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2012-6689",
+   "cwe": "CWE-284",
+   "predicted": "CWE-284",
+   "answer": "CWE-284"
+  },
+  {
+   "cve_id": "CVE-2022-0692",
+   "cwe": "CWE-601",
+   "predicted": "CWE-601",
+   "answer": "CWE-601"
+  },
+  {
+   "cve_id": "CVE-2016-9183",
+   "cwe": "CWE-200",
+   "predicted": "CWE-89",
+   "answer": "CWE-89"
+  },
+  {
+   "cve_id": "CVE-2019-11486",
+   "cwe": "CWE-362",
+   "predicted": "CWE-362",
+   "answer": "CWE-362"
+  },
+  {
+   "cve_id": "CVE-2018-17407",
+   "cwe": "CWE-119",
+   "predicted": "CWE-120",
+   "answer": "CWE-120"
+  },
+  {
+   "cve_id": "CVE-2017-9228",
+   "cwe": "CWE-787",
+   "predicted": "CWE-908",
+   "answer": "CWE-908"
+  },
+  {
+   "cve_id": "CVE-2016-7453",
+   "cwe": "CWE-89",
+   "predicted": "CWE-89",
+   "answer": "CWE-89"
+  },
+  {
+   "cve_id": "CVE-2022-21122",
+   "cwe": "CWE-94",
+   "predicted": "CWE-94",
+   "answer": "CWE-94"
+  },
+  {
+   "cve_id": "CVE-2022-31051",
+   "cwe": "CWE-200",
+   "predicted": "CWE-532",
+   "answer": "CWE-532"
+  },
+  {
+   "cve_id": "CVE-2022-37298",
+   "cwe": "CWE-287",
+   "predicted": "CWE-502",
+   "answer": "CWE-502"
+  },
+  {
+   "cve_id": "CVE-2023-30226",
+   "cwe": "CWE-834",
+   "predicted": "CWE-787",
+   "answer": "CWE-787"
+  },
+  {
+   "cve_id": "CVE-2017-5589",
+   "cwe": "CWE-346",
+   "predicted": "CWE-345",
+   "answer": "CWE-345"
+  },
+  {
+   "cve_id": "CVE-2013-7020",
+   "cwe": "CWE-119",
+   "predicted": "CWE-20",
+   "answer": "CWE-20"
+  },
+  {
+   "cve_id": "CVE-2023-4321",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2018-14358",
+   "cwe": "CWE-787",
+   "predicted": "CWE-121",
+   "answer": "CWE-121"
+  },
+  {
+   "cve_id": "CVE-2017-13049",
+   "cwe": "CWE-125",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2012-0037",
+   "cwe": "CWE-611",
+   "predicted": "CWE-611",
+   "answer": "CWE-611"
+  },
+  {
+   "cve_id": "CVE-2023-29204",
+   "cwe": "CWE-601",
+   "predicted": "CWE-601",
+   "answer": "CWE-601"
+  },
+  {
+   "cve_id": "CVE-2023-2950",
+   "cwe": "CWE-285",
+   "predicted": "CWE-284",
+   "answer": "CWE-284"
+  },
+  {
+   "cve_id": "CVE-2016-5356",
+   "cwe": "CWE-119",
+   "predicted": "CWE-190",
+   "answer": "CWE-190"
+  },
+  {
+   "cve_id": "CVE-2021-43267",
+   "cwe": "CWE-1284",
+   "predicted": "CWE-131",
+   "answer": "CWE-131"
+  },
+  {
+   "cve_id": "CVE-2021-43797",
+   "cwe": "CWE-444",
+   "predicted": "CWE-20",
+   "answer": "CWE-20"
+  },
+  {
+   "cve_id": "CVE-2017-14502",
+   "cwe": "CWE-125",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2018-15857",
+   "cwe": "CWE-416",
+   "predicted": "CWE-415",
+   "answer": "CWE-415"
+  },
+  {
+   "cve_id": "CVE-2019-15901",
+   "cwe": "CWE-269",
+   "predicted": "CWE-272",
+   "answer": "CWE-272"
+  },
+  {
+   "cve_id": "CVE-2020-15269",
+   "cwe": "CWE-613",
+   "predicted": "CWE-287",
+   "answer": "CWE-287"
+  },
+  {
+   "cve_id": "CVE-2023-34236",
+   "cwe": "CWE-200",
+   "predicted": "CWE-200",
+   "answer": "CWE-200"
+  },
+  {
+   "cve_id": "CVE-2023-34465",
+   "cwe": "CWE-269",
+   "predicted": "CWE-285",
+   "answer": "CWE-285"
+  },
+  {
+   "cve_id": "CVE-2019-19048",
+   "cwe": "CWE-401",
+   "predicted": "CWE-401",
+   "answer": "CWE-401"
+  },
+  {
+   "cve_id": "CVE-2016-6494",
+   "cwe": "CWE-200",
+   "predicted": "CWE-276",
+   "answer": "CWE-276"
+  },
+  {
+   "cve_id": "CVE-2014-125099",
+   "cwe": "CWE-89",
+   "predicted": "CWE-89",
+   "answer": "CWE-89"
+  },
+  {
+   "cve_id": "CVE-2017-7266",
+   "cwe": "CWE-601",
+   "predicted": "CWE-601",
+   "answer": "CWE-601"
+  },
+  {
+   "cve_id": "CVE-2013-4584",
+   "cwe": "CWE-755",
+   "predicted": "CWE-326",
+   "answer": "CWE-326"
+  },
+  {
+   "cve_id": "CVE-2019-8400",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2021-29577",
+   "cwe": "CWE-787",
+   "predicted": "CWE-121",
+   "answer": "CWE-121"
+  },
+  {
+   "cve_id": "CVE-2018-10856",
+   "cwe": "CWE-732",
+   "predicted": "CWE-250",
+   "answer": "CWE-250"
+  },
+  {
+   "cve_id": "CVE-2023-36820",
+   "cwe": "CWE-284",
+   "predicted": "CWE-287",
+   "answer": "CWE-287"
+  },
+  {
+   "cve_id": "CVE-2013-0349",
+   "cwe": "CWE-200",
+   "predicted": "CWE-126",
+   "answer": "CWE-126"
+  },
+  {
+   "cve_id": "CVE-2023-30798",
+   "cwe": "CWE-400",
+   "predicted": "CWE-787",
+   "answer": "CWE-787"
+  },
+  {
+   "cve_id": "CVE-2020-12062",
+   "cwe": "CWE-20",
+   "predicted": "CWE-362",
+   "answer": "CWE-362"
+  },
+  {
+   "cve_id": "CVE-2023-6069",
+   "cwe": "CWE-59",
+   "predicted": "CWE-22",
+   "answer": "CWE-22"
+  },
+  {
+   "cve_id": "CVE-2023-2343",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2023-1517",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2017-10929",
+   "cwe": "CWE-119",
+   "predicted": "CWE-126",
+   "answer": "CWE-126"
+  },
+  {
+   "cve_id": "CVE-2020-7637",
+   "cwe": "CWE-1321",
+   "predicted": "CWE-1321",
+   "answer": "CWE-1321"
+  },
+  {
+   "cve_id": "CVE-2020-21665",
+   "cwe": "CWE-89",
+   "predicted": "CWE-89",
+   "answer": "CWE-89"
+  },
+  {
+   "cve_id": "CVE-2020-26247",
+   "cwe": "CWE-611",
+   "predicted": "CWE-611",
+   "answer": "CWE-611"
+  },
+  {
+   "cve_id": "CVE-2022-4604",
+   "cwe": "CWE-352",
+   "predicted": "CWE-352",
+   "answer": "CWE-352"
+  },
+  {
+   "cve_id": "CVE-2023-49803",
+   "cwe": "CWE-346",
+   "predicted": "CWE-942",
+   "answer": "CWE-942"
+  },
+  {
+   "cve_id": "CVE-2023-0341",
+   "cwe": "CWE-787",
+   "predicted": "CWE-121",
+   "answer": "CWE-121"
+  },
+  {
+   "cve_id": "CVE-2018-16406",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2022-35938",
+   "cwe": "CWE-125",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2021-3751",
+   "cwe": "CWE-787",
+   "predicted": "CWE-787",
+   "answer": "CWE-787"
+  },
+  {
+   "cve_id": "CVE-2023-3218",
+   "cwe": "CWE-366",
+   "predicted": "CWE-362",
+   "answer": "CWE-362"
+  },
+  {
+   "cve_id": "CVE-2022-0963",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2021-43608",
+   "cwe": "CWE-89",
+   "predicted": "CWE-89",
+   "answer": "CWE-89"
+  },
+  {
+   "cve_id": "CVE-2020-12607",
+   "cwe": "CWE-347",
+   "predicted": "CWE-252",
+   "answer": "CWE-252"
+  },
+  {
+   "cve_id": "CVE-2018-15864",
+   "cwe": "CWE-476",
+   "predicted": "CWE-476",
+   "answer": "CWE-476"
+  },
+  {
+   "cve_id": "CVE-2020-26149",
+   "cwe": "CWE-522",
+   "predicted": "CWE-200",
+   "answer": "CWE-200"
+  },
+  {
+   "cve_id": "CVE-2019-1000010",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2023-32081",
+   "cwe": "CWE-287",
+   "predicted": "CWE-287",
+   "answer": "CWE-287"
+  },
+  {
+   "cve_id": "CVE-2023-4897",
+   "cwe": "CWE-23",
+   "predicted": "CWE-22",
+   "answer": "CWE-22"
+  },
+  {
+   "cve_id": "CVE-2023-23937",
+   "cwe": "CWE-434",
+   "predicted": "CWE-434",
+   "answer": "CWE-434"
+  },
+  {
+   "cve_id": "CVE-2021-4177",
+   "cwe": "CWE-209",
+   "predicted": "CWE-200",
+   "answer": "CWE-200"
+  },
+  {
+   "cve_id": "CVE-2020-13397",
+   "cwe": "CWE-125",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2019-12868",
+   "cwe": "CWE-502",
+   "predicted": "CWE-78",
+   "answer": "CWE-78"
+  },
+  {
+   "cve_id": "CVE-2021-28280",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2020-28441",
+   "cwe": "CWE-1321",
+   "predicted": "CWE-1321",
+   "answer": "CWE-1321"
+  },
+  {
+   "cve_id": "CVE-2012-10012",
+   "cwe": "CWE-352",
+   "predicted": "CWE-352",
+   "answer": "CWE-352"
+  },
+  {
+   "cve_id": "CVE-2022-2959",
+   "cwe": "CWE-667",
+   "predicted": "CWE-362",
+   "answer": "CWE-362"
+  },
+  {
+   "cve_id": "CVE-2018-25088",
+   "cwe": "CWE-89",
+   "predicted": "CWE-89",
+   "answer": "CWE-89"
+  },
+  {
+   "cve_id": "CVE-2023-3431",
+   "cwe": "CWE-284",
+   "predicted": "CWE-22",
+   "answer": "CWE-22"
+  },
+  {
+   "cve_id": "CVE-2021-25925",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2017-15126",
+   "cwe": "CWE-119",
+   "predicted": "CWE-416",
+   "answer": "CWE-416"
+  },
+  {
+   "cve_id": "CVE-2017-6413",
+   "cwe": "CWE-287",
+   "predicted": "CWE-287",
+   "answer": "CWE-287"
+  },
+  {
+   "cve_id": "CVE-2017-9364",
+   "cwe": "CWE-434",
+   "predicted": "CWE-434",
+   "answer": "CWE-434"
+  },
+  {
+   "cve_id": "CVE-2021-21299",
+   "cwe": "CWE-444",
+   "predicted": "CWE-436",
+   "answer": "CWE-436"
+  },
+  {
+   "cve_id": "CVE-2021-41097",
+   "cwe": "CWE-1321",
+   "predicted": "CWE-1321",
+   "answer": "CWE-1321"
+  },
+  {
+   "cve_id": "CVE-2023-48231",
+   "cwe": "CWE-416",
+   "predicted": "CWE-416",
+   "answer": "CWE-416"
+  },
+  {
+   "cve_id": "CVE-2023-4650",
+   "cwe": "CWE-284",
+   "predicted": "CWE-285",
+   "answer": "CWE-285"
+  },
+  {
+   "cve_id": "CVE-2023-2583",
+   "cwe": "CWE-94",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2020-36639",
+   "cwe": "CWE-22",
+   "predicted": "CWE-22",
+   "answer": "CWE-22"
+  },
+  {
+   "cve_id": "CVE-2019-11069",
+   "cwe": "CWE-20",
+   "predicted": "CWE-94",
+   "answer": "CWE-94"
+  },
+  {
+   "cve_id": "CVE-2023-3490",
+   "cwe": "CWE-89",
+   "predicted": "CWE-89",
+   "answer": "CWE-89"
+  },
+  {
+   "cve_id": "CVE-2014-4987",
+   "cwe": "CWE-264",
+   "predicted": "CWE-285",
+   "answer": "CWE-285"
+  },
+  {
+   "cve_id": "CVE-2015-5659",
+   "cwe": "CWE-89",
+   "predicted": "CWE-89",
+   "answer": "CWE-89"
+  },
+  {
+   "cve_id": "CVE-2022-29776",
+   "cwe": "CWE-787",
+   "predicted": "CWE-121",
+   "answer": "CWE-121"
+  },
+  {
+   "cve_id": "CVE-2020-19611",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2021-4267",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2020-36664",
+   "cwe": "CWE-601",
+   "predicted": "CWE-601",
+   "answer": "CWE-601"
+  },
+  {
+   "cve_id": "CVE-2017-13031",
+   "cwe": "CWE-125",
+   "predicted": "CWE-125",
+   "answer": "CWE-125"
+  },
+  {
+   "cve_id": "CVE-2022-0574",
+   "cwe": "CWE-863",
+   "predicted": "CWE-284",
+   "answer": "CWE-284"
+  },
+  {
+   "cve_id": "CVE-2015-6031",
+   "cwe": "CWE-119",
+   "predicted": "CWE-120",
+   "answer": "CWE-120"
+  },
+  {
+   "cve_id": "CVE-2012-4393",
+   "cwe": "CWE-352",
+   "predicted": "CWE-352",
+   "answer": "CWE-352"
+  },
+  {
+   "cve_id": "CVE-2023-2804",
+   "cwe": "CWE-787",
+   "predicted": "CWE-129",
+   "answer": "CWE-129"
+  },
+  {
+   "cve_id": "CVE-2022-3297",
+   "cwe": "CWE-416",
+   "predicted": "CWE-416",
+   "answer": "CWE-416"
+  },
+  {
+   "cve_id": "CVE-2017-15199",
+   "cwe": "CWE-639",
+   "predicted": "CWE-284",
+   "answer": "CWE-284"
+  },
+  {
+   "cve_id": "CVE-2023-45144",
+   "cwe": "CWE-79",
+   "predicted": "CWE-79",
+   "answer": "CWE-79"
+  },
+  {
+   "cve_id": "CVE-2023-1033",
+   "cwe": "CWE-352",
+   "predicted": "CWE-352",
+   "answer": "CWE-352"
+  },
+  {
+   "cve_id": "CVE-2021-32769",
+   "cwe": "CWE-22",
+   "predicted": "CWE-22",
+   "answer": "CWE-22"
+  },
+  {
+   "cve_id": "CVE-2020-26256",
+   "cwe": "CWE-400",
+   "predicted": "CWE-400",
+   "answer": "CWE-400"
+  },
+  {
+   "cve_id": "CVE-2022-45962",
+   "cwe": "CWE-89",
+   "predicted": "CWE-89",
+   "answer": "CWE-89"
+  },
+  {
+   "cve_id": "CVE-2020-21050",
+   "cwe": "CWE-787",
+   "predicted": "CWE-121",
+   "answer": "CWE-121"
+  }
+ ]
+}

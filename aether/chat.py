@@ -11,7 +11,7 @@ import mlx.core as mx
 
 from aether.chat_format import END_TOKEN, encode_prompt
 from aether.checkpoint import load_checkpoint
-from aether.model import sample_next_token
+from aether.model import REPETITION_WINDOW, sample_next_token
 
 MAX_NEW_TOKENS = 400
 TEMPERATURE = 0.7
@@ -32,7 +32,8 @@ def fit_history(tokenizer, messages, context_length, reply_room):
         del messages[oldest]
 
 
-def generate_reply(model, tokenizer, prompt_ids, max_new_tokens, temperature, top_k, on_text=None):
+def generate_reply(model, tokenizer, prompt_ids, max_new_tokens, temperature, top_k, on_text=None,
+                   repetition_penalty=1.0):
     """Sample tokens until <|end|> (or the limit). on_text gets each new piece of text as it comes."""
     end_id = tokenizer.special_token_id(END_TOKEN)
     token_ids = list(prompt_ids)
@@ -41,7 +42,8 @@ def generate_reply(model, tokenizer, prompt_ids, max_new_tokens, temperature, to
     for _ in range(max_new_tokens):
         window = token_ids[-model.context_length :]
         logits = model(mx.array([window]))
-        next_id = sample_next_token(logits[:, -1, :], temperature, top_k).item()
+        recent = mx.array([token_ids[-REPETITION_WINDOW:]])
+        next_id = sample_next_token(logits[:, -1, :], temperature, top_k, recent, repetition_penalty).item()
         if next_id == end_id:
             break
         token_ids.append(next_id)
@@ -63,6 +65,8 @@ def main():
     parser.add_argument("--system", default=None, help="an optional system prompt")
     parser.add_argument("--temperature", type=float, default=TEMPERATURE)
     parser.add_argument("--top-k", type=int, default=TOP_K)
+    parser.add_argument("--repetition-penalty", type=float, default=1.0,
+                        help="above 1 discourages repeating itself; 1.1 to 1.2 is mild (default 1, off)")
     parser.add_argument("--max-new-tokens", type=int, default=MAX_NEW_TOKENS)
     args = parser.parse_args()
 
@@ -97,6 +101,7 @@ def main():
         reply = generate_reply(
             model, tokenizer, prompt_ids, args.max_new_tokens, args.temperature, args.top_k,
             on_text=lambda piece: print(piece, end="", flush=True),
+            repetition_penalty=args.repetition_penalty,
         )
         print("\n")
         messages.append({"role": "assistant", "content": reply})

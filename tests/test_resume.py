@@ -28,6 +28,8 @@ SETTINGS = dict(
     embedding_size=16,
     num_heads=2,
     num_layers=2,
+    num_kv_heads=None,  # nano2 only
+    rope_scale=None,  # nano2 only
 )
 tokenizer = BPETokenizer.train("hello world " * 50, vocab_size=300)
 data = np.random.default_rng(0).integers(0, 40, size=2000).astype(np.uint16)

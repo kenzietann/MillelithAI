@@ -17,3 +17,9 @@ checkpoints/
 # training logs
 logs/
 *.log
+
+# Things we build to share or test
+dist/
+
+# cargo build output of the Rust benchmark workspace
+target/
