@@ -30,13 +30,15 @@ the screen: `aether-code --once "your question"` (add `--code` to continue code 
 | | |
 |---|---|
 | Enter | send |
-| Ctrl+J, Alt+Enter, Shift+Enter | new line |
+| Shift+Enter, Ctrl+J, Alt+Enter | new line (Shift+Enter needs a terminal with the kitty keyboard protocol: Ghostty, kitty, WezTerm, iTerm2, Alacritty, foot; elsewhere use Ctrl+J) |
 | Tab | switch mode |
 | PageUp / PageDown | scroll |
 | Esc | stop the answer that is being written |
 | Ctrl+Y | put the last code prompt and its completion back in the input, to keep going |
 | Ctrl+L, Ctrl+U | clear the chat, clear the input |
 | Ctrl+C | stop the answer, or quit when idle |
+
+If a key does not do what you expect, `aether-code --keys` shows what your terminal sends for it.
 
 `/mode chat|code`, `/temp 0.3`, `/tokens 128`, `/path src/main.rs` (or `/path auto`: the server
 guesses TypeScript, Rust, HTML ... from the code), `/clear`, `/help`, `/quit`.

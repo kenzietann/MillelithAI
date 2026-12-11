@@ -10,8 +10,12 @@ use app::{Action, App, DEFAULT_SERVER};
 use client::{Client, Completion};
 use ratatui::DefaultTerminal;
 use ratatui::crossterm::{
-    event::{self, DisableBracketedPaste, EnableBracketedPaste, Event, KeyEventKind},
+    event::{
+        self, DisableBracketedPaste, EnableBracketedPaste, Event, KeyEventKind, KeyboardEnhancementFlags,
+        PopKeyboardEnhancementFlags, PushKeyboardEnhancementFlags,
+    },
     execute,
+    terminal::supports_keyboard_enhancement,
 };
 use std::{io, sync::mpsc, thread, time::Duration};
 
@@ -34,6 +38,7 @@ fn main() -> io::Result<()> {
                 None => return Err(io::Error::other("--once needs some text")),
             },
             "--code" => code = true,
+            "--keys" => return show_keys(),
             "--server" => match args.next() {
                 Some(url) => server = url,
                 None => return Err(io::Error::other("--server needs a URL")),
@@ -52,10 +57,40 @@ fn main() -> io::Result<()> {
 
     let mut terminal = ratatui::init();
     let _ = execute!(io::stdout(), EnableBracketedPaste);
+    // Most terminals send the same bytes for Enter and Shift+Enter. Terminals that speak the kitty
+    // keyboard protocol (Ghostty, kitty, WezTerm, iTerm2, Alacritty, foot ...) tell them apart once asked,
+    // so Shift+Enter can insert a new line. Others keep Ctrl+J and Alt+Enter.
+    // The request is sent without asking first: a terminal that does not know it ignores it.
+    let _ = execute!(
+        io::stdout(),
+        PushKeyboardEnhancementFlags(KeyboardEnhancementFlags::DISAMBIGUATE_ESCAPE_CODES)
+    );
     let result = run(&mut terminal, &server);
+    let _ = execute!(io::stdout(), PopKeyboardEnhancementFlags);
     let _ = execute!(io::stdout(), DisableBracketedPaste);
     ratatui::restore();
     result
+}
+
+/// `aether-code --keys`: shows what the terminal sends for each key, to debug keys like Shift+Enter.
+fn show_keys() -> io::Result<()> {
+    ratatui::crossterm::terminal::enable_raw_mode()?;
+    println!("asks for the kitty keyboard protocol: {:?}\r", supports_keyboard_enhancement());
+    let _ = execute!(
+        io::stdout(),
+        PushKeyboardEnhancementFlags(KeyboardEnhancementFlags::DISAMBIGUATE_ESCAPE_CODES)
+    );
+    println!("press keys (Shift+Enter, Enter ...), q quits\r");
+    loop {
+        if let Event::Key(key) = event::read()? {
+            println!("{:?} {:?} {:?}\r", key.code, key.modifiers, key.kind);
+            if key.code == ratatui::crossterm::event::KeyCode::Char('q') {
+                break;
+            }
+        }
+    }
+    let _ = execute!(io::stdout(), PopKeyboardEnhancementFlags);
+    ratatui::crossterm::terminal::disable_raw_mode()
 }
 
 /// The same path as the chat screen (prompt, request, answer), without the screen.
