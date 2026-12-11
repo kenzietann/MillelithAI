@@ -113,7 +113,21 @@ uses the wrong word splitting and markers for this model.
 Use a context of 2048 for the server (`-c 2048`, the default in the bundle). The 16k window is there, but the
 model does not retrieve well from it, and a longer context is slower.
 
-A terminal chat and code app, written in Rust with Ratatui, lives in `aether-code/` (see its README).
+### Terminal chat
+
+`aether-code/` is a terminal chat and code app written in Rust with [Ratatui](https://ratatui.rs). It is only a
+client: the model runs in the local server from the bundle, so build the bundle first (see above). You need
+[Rust](https://rustup.rs) installed. Use two terminals:
+
+```bash
+cd aether-code
+./serve.sh              # 1. starts the model server from dist/aether-code-bundle (leave it running)
+cargo run --release     # 2. the chat; Tab switches between chat mode and code mode
+```
+
+Code mode, where you type a comment and a function line and it continues, is the one that works best. Chat
+mode is weak: the model was never trained to chat. The app keeps a 2048-token window. See
+[aether-code/README.md](aether-code/README.md) for the keys and commands.
 
 Try it without a server:
 

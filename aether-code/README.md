@@ -1,6 +1,6 @@
-# Aether Code chat
+# Millelith Aether 2 chat
 
-A terminal chat for the Aether Code model (489M parameters, TypeScript / Angular / NestJS / Rust),
+A terminal chat for the Millelith Aether 2 model (489M parameters, TypeScript / Angular / NestJS / Rust),
 built with [Ratatui](https://ratatui.rs). It is a client: the model runs in the local server from the
 model bundle (`~/code/millelith/ai/dist/aether-code-bundle`), this program only sends text and shows
 what comes back.
